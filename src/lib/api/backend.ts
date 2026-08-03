@@ -1,0 +1,127 @@
+import { ApiError, NetworkError } from "./errors";
+import { getConfig, isConfigured } from "../config";
+import type {
+  CreateApplicationBody,
+  CreateApplicationResponse,
+  ListCVsResponse,
+  MatchResponse,
+  UploadCVResponse,
+} from "./types";
+
+/**
+ * The backend client. Runs in the background worker only: extension-origin
+ * requests with host permissions are not subject to the page's CORS rules, and
+ * the Go API's CORSAllowedOrigins therefore does not need to list LinkedIn.
+ */
+
+interface RequestOptions {
+  method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+  body?: unknown;
+  formData?: FormData;
+}
+
+async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const config = await getConfig();
+  if (!isConfigured(config)) {
+    throw new ApiError(0, "not_configured", "Add your API key in the ApplyMind toolbar popup.");
+  }
+
+  const headers: Record<string, string> = { Authorization: `Bearer ${config.apiKey}` };
+  let payload: BodyInit | undefined;
+
+  if (options.formData) {
+    // Let fetch set the multipart boundary.
+    payload = options.formData;
+  } else if (options.body !== undefined) {
+    headers["Content-Type"] = "application/json";
+    payload = JSON.stringify(options.body);
+  }
+
+  let response: Response;
+  try {
+    response = await fetch(`${config.apiBaseUrl}${path}`, {
+      method: options.method ?? "GET",
+      headers,
+      body: payload,
+    });
+  } catch {
+    throw new NetworkError();
+  }
+
+  if (!response.ok) {
+    throw await readError(response);
+  }
+  if (response.status === 204) {
+    return undefined as T;
+  }
+  return (await response.json()) as T;
+}
+
+async function readError(response: Response): Promise<ApiError> {
+  let code = "unknown_error";
+  let message = `Request failed with status ${response.status}`;
+  try {
+    const parsed = (await response.json()) as { error?: { code?: string; message?: string } };
+    if (parsed?.error?.code) code = parsed.error.code;
+    if (parsed?.error?.message) message = parsed.error.message;
+  } catch {
+    // A gateway error page rather than the JSON envelope — keep the defaults.
+  }
+  return new ApiError(response.status, code, message);
+}
+
+/**
+ * POST /cvs/match — Flow 3. sha256_hash is omitted when the browser could not
+ * read the file content (Decision 1 = NO); file_size_bytes when size was
+ * unavailable. Never writes.
+ */
+export function matchCV(query: {
+  sha256_hash?: string;
+  filename: string;
+  file_size_bytes?: number;
+}): Promise<MatchResponse> {
+  return request<MatchResponse>("/cvs/match", {
+    method: "POST",
+    body: {
+      sha256_hash: query.sha256_hash ?? "",
+      filename: query.filename,
+      file_size_bytes: query.file_size_bytes ?? null,
+    },
+  });
+}
+
+export function listCVs(): Promise<ListCVsResponse> {
+  return request<ListCVsResponse>("/cvs");
+}
+
+/**
+ * POST /cvs (multipart). cvId attaches the file as a new version of an existing
+ * group — that is Flow 3 Terminal Outcome 2. Without it a new group is created,
+ * which is Outcome 4's "upload now".
+ */
+export function uploadCV(file: File, cvId?: string): Promise<UploadCVResponse> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  if (cvId) form.append("cv_id", cvId);
+  return request<UploadCVResponse>("/cvs", { method: "POST", formData: form });
+}
+
+/** POST /applications — Flow 1, step 17. */
+export function createApplication(body: CreateApplicationBody): Promise<CreateApplicationResponse> {
+  return request<CreateApplicationResponse>("/applications", { method: "POST", body });
+}
+
+/** POST /applications/{id}/coverletter with a JSON body — kind = text. */
+export function saveCoverLetterText(applicationId: string, bodyText: string): Promise<unknown> {
+  return request(`/applications/${applicationId}/coverletter`, {
+    method: "POST",
+    body: { body_text: bodyText },
+  });
+}
+
+/** POST /applications/{id}/coverletter as multipart — kind = file. */
+export function saveCoverLetterFile(applicationId: string, file: File): Promise<unknown> {
+  const form = new FormData();
+  form.append("file", file, file.name);
+  return request(`/applications/${applicationId}/coverletter`, { method: "POST", formData: form });
+}
