@@ -4,16 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
-      <change afterPath="$PROJECT_DIR$/.idea/vcs.xml" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/linkedin/top-card.ts" afterDir="false" />
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/config.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/extract.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/extract.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/selectors.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/selectors.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/wxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/wxt.config.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -68,7 +61,7 @@
       <updated>1785788012652</updated>
       <workItem from="1785788015322" duration="3888000" />
       <workItem from="1785826221892" duration="4052000" />
-      <workItem from="1785838715335" duration="6091000" />
+      <workItem from="1785838715335" duration="6861000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -78,7 +71,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785789986085</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain.">
+      <option name="closed" value="true" />
+      <created>1785846340478</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1785846340478</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -86,6 +87,7 @@
   </component>
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process." />
-    <option name="LAST_COMMIT_MESSAGE" value="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process." />
+    <MESSAGE value="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain." />
+    <option name="LAST_COMMIT_MESSAGE" value="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain." />
   </component>
 </project>
