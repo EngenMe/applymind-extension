@@ -10,7 +10,15 @@ export interface ExtensionConfig {
   apiKey: string;
 }
 
-const apiBaseUrlItem = storage.defineItem<string>("local:apiBaseUrl", { fallback: "" });
+/**
+ * The production backend. Defaulted here so a fresh install works without
+ * requiring the popup to be opened first — the popup still overrides this
+ * for local development (e.g. http://localhost:PORT) or a future domain
+ * change, without needing a rebuild.
+ */
+const DEFAULT_API_BASE_URL = "https://api.applymind.faroukhasnaoui.tech";
+
+const apiBaseUrlItem = storage.defineItem<string>("local:apiBaseUrl", { fallback: DEFAULT_API_BASE_URL });
 const apiKeyItem = storage.defineItem<string>("local:apiKey", { fallback: "" });
 
 export async function getConfig(): Promise<ExtensionConfig> {

@@ -66,6 +66,26 @@ export const RESUME_CARD_FILENAME_SELECTOR = ".jobs-document-upload-redesign-car
  */
 export const RESUME_CARD_META_SELECTOR = "p.t-12.t-black--light";
 
+/** A resume card's own download control, exactly as LinkedIn labels it. */
+export const RESUME_DOWNLOAD_BUTTON_SELECTOR = "[aria-label^='Download resume']";
+
+/**
+ * The button that moves past the resume step — usually "Next", but LinkedIn
+ * swaps the label to "Review" on the last step before submitting, and
+ * possibly other labels on other steps. LinkedIn never fetches a
+ * previously-saved resume's bytes on its own — it already has the file
+ * server-side and just references it by id — so a click on any of these is
+ * the only reliable moment to trigger a real download of whichever resume
+ * is currently selected, ourselves, via RESUME_DOWNLOAD_BUTTON_SELECTOR.
+ */
+export const ADVANCE_BUTTON_SELECTORS = [
+  "[data-easy-apply-next-button]",
+  "[data-live-test-easy-apply-next-button]",
+  "[data-live-test-easy-apply-review-button]",
+  "[aria-label='Continue to next step']",
+  "[aria-label='Review your application']",
+] as const;
+
 export function firstMatch(selectors: readonly string[], root: ParentNode = document): Element | null {
   for (const selector of selectors) {
     const found = root.querySelector(selector);

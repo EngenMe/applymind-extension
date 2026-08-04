@@ -46,16 +46,22 @@ export function readResumeCard(card: Element): ResumeCardInfo | null {
   return { filename, approxSizeBytes: parseApproxFileSize(meta) };
 }
 
-/** The currently `--selected` resume card within an Easy Apply modal, if any. */
-export function selectedResumeCard(root: ParentNode = document): ResumeCardInfo | null {
+/** The currently `--selected` resume card element within an Easy Apply modal, if any. */
+export function selectedResumeCardElement(root: ParentNode = document): Element | null {
   const modal = firstMatch(APPLY_MODAL_SELECTORS, root);
   if (!modal) return null;
 
   const cards = modal.querySelectorAll(RESUME_CARD_SELECTOR);
   for (const card of Array.from(cards)) {
     if (card.classList.contains(RESUME_CARD_SELECTED_CLASS) && isResumeSection(card)) {
-      return readResumeCard(card);
+      return card;
     }
   }
   return null;
+}
+
+/** The currently `--selected` resume card within an Easy Apply modal, if any. */
+export function selectedResumeCard(root: ParentNode = document): ResumeCardInfo | null {
+  const card = selectedResumeCardElement(root);
+  return card ? readResumeCard(card) : null;
 }

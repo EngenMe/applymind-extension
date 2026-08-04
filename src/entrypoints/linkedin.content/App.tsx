@@ -88,18 +88,39 @@ export default function App() {
     return watchQueue((entries) => setSync(summarise(entries)));
   }, [refreshSync]);
 
-  const openSidebar = useCallback(() => {
-    setJob((current) => current ?? captureJob());
-    setOpen(true);
-    void (async () => {
-      try {
-        const { cvs: list } = await send({ type: "LIST_CVS" });
-        setCvs(list);
-      } catch (error) {
-        toast("fault", errorMessage(error));
-      }
-    })();
-  }, [toast]);
+  /**
+   * `freshJob` distinguishes "the user just clicked Easy Apply" from "make
+   * sure the sidebar is visible while they interact with a field inside it".
+   * Only the former should discard whatever job/CV/cover-letter state was
+   * left over from a previous application — LinkedIn's job list is a single
+   * page, so clicking Easy Apply on a second job without ever closing the
+   * sidebar is a normal flow, not a re-open of the same one.
+   */
+  const openSidebar = useCallback(
+      (freshJob = false) => {
+        if (freshJob) {
+          setJob(captureJob());
+          setSelectedVersionId(null);
+          setCvNotice(null);
+          setCvPrompt(null);
+          setCvBusy(false);
+          setCoverLetter({ mode: "text", text: "", file: null, capturedFrom: null, error: null });
+          pendingCV.current = null;
+        } else {
+          setJob((current) => current ?? captureJob());
+        }
+        setOpen(true);
+        void (async () => {
+          try {
+            const { cvs: list } = await send({ type: "LIST_CVS" });
+            setCvs(list);
+          } catch (error) {
+            toast("fault", errorMessage(error));
+          }
+        })();
+      },
+      [toast],
+  );
 
   const selectVersion = useCallback((version: CVVersion, notice: string) => {
     setSelectedVersionId(version.id);
@@ -227,6 +248,30 @@ export default function App() {
     [runCVMatch],
   );
 
+  /**
+   * LinkedIn's own "Download resume" flow just navigated to its signed
+   * direct-download URL. Content scripts cannot read a file the browser
+   * saves to disk, so this fetches that same URL ourselves — an ordinary
+   * authenticated GET, independent of whatever native download the click
+   * also triggers — and feeds the real bytes through the exact same path
+   * as a manual upload.
+   */
+  const handleResumeDownloadLink = useCallback(
+      async (url: string, filenameHint: string | null) => {
+        try {
+          const response = await fetch(url);
+          if (!response.ok) throw new Error(`Could not read that resume (status ${response.status}).`);
+          const bytes = await response.arrayBuffer();
+          const contentType = response.headers.get("content-type") ?? "application/pdf";
+          const filename = filenameHint ?? "resume.pdf";
+          await handleCVFile(new File([bytes], filename, { type: contentType }));
+        } catch (error) {
+          toast("fault", errorMessage(error));
+        }
+      },
+      [handleCVFile, toast],
+  );
+
   /** Terminal Outcome 4's "upload now", and the two upload branches of Decision 5. */
   const uploadPendingCV = useCallback(
     async (cvId?: string) => {
@@ -264,7 +309,7 @@ export default function App() {
           writeActive(true);
           toast("stamp", "ApplyMind activated. We detected you are applying. Opening sidebar.");
         }
-        openSidebar();
+        openSidebar(true);
       },
       onCVFile: (file) => {
         if (!active) return;
@@ -275,6 +320,11 @@ export default function App() {
         if (!active) return;
         openSidebar();
         void handleResumeCard(info);
+      },
+      onResumeDownloadLink: (url, filenameHint) => {
+        if (!active) return;
+        openSidebar();
+        void handleResumeDownloadLink(url, filenameHint);
       },
       onCoverLetterFile: (file, accepted) => {
         if (!active) return;
@@ -293,7 +343,7 @@ export default function App() {
         setCoverLetter((current) => ({ ...current, mode: "text", text: value, capturedFrom: phrase }));
       },
     });
-  }, [active, handleCVFile, handleResumeCard, openSidebar, toast]);
+  }, [active, handleCVFile, handleResumeCard, handleResumeDownloadLink, openSidebar, toast]);
 
   const toggleActive = useCallback(() => {
     setActive((current) => {
@@ -351,7 +401,8 @@ export default function App() {
       <Toasts toasts={toasts} />
       <Dot active={active} sync={sync.state} onToggle={toggleActive} onOpen={openSidebar} />
       {open && (
-        <Sidebar
+      <Sidebar
+          key={job?.jobUrl ?? "pending"}
           job={job ?? captureJob()}
           cvs={cvs}
           cvBusy={cvBusy}

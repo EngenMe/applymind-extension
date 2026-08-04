@@ -11,9 +11,14 @@ export default defineConfig({
     name: "ApplyMind",
     description: "Tracks which CV and cover letter you sent to every job.",
     permissions: ["storage", "alarms"],
-    // The backend host. Replace with your API Gateway domain before release —
-    // host permissions cannot be requested at runtime for a fixed backend.
-    host_permissions: ["https://*.execute-api.*.amazonaws.com/*", "http://localhost/*"],
+    // The backend host. api.applymind.faroukhasnaoui.tech is the production
+    // domain; the execute-api wildcard and localhost stay for local/staging
+    // testing against a raw API Gateway URL without needing to edit this list.
+    host_permissions: [
+      "https://api.applymind.faroukhasnaoui.tech/*",
+      "https://*.execute-api.*.amazonaws.com/*",
+      "http://localhost/*",
+    ],
     action: { default_title: "ApplyMind" },
     browser_specific_settings: {
       gecko: { id: "applymind@example.com", strict_min_version: "115.0" },
