@@ -5,26 +5,28 @@ import {
   matchCV,
   saveCoverLetterFile,
   uploadCV,
-} from "../lib/api/backend";
-import { isRetryable, serialiseError, type SerialisedError } from "../lib/api/errors";
-import { getConfig, isConfigured } from "../lib/config";
-import { decodeFile } from "../lib/files";
-import type { Message, Reply, SaveResult } from "../lib/messaging";
-import { enqueue, clearFailed, flush, summary, type QueueEntry } from "../lib/queue/queue";
-import { queueStore } from "../lib/queue/storage";
+} from "@/lib/api/backend";
+import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
+import { getConfig, isConfigured } from "@/lib/config";
+import { decodeFile } from "@/lib/files";
+import type { Message, Reply, SaveResult } from "@/lib/messaging";
+import { enqueue, clearFailed, flush, summary, type QueueEntry } from "@/lib/queue/queue";
+import { queueStore } from "@/lib/queue/storage";
 
 /**
  * The background worker owns every network call. Two reasons, both load
  * bearing: the API key never enters the LinkedIn page context, and requests
  * made from the extension origin with host permissions are not subject to the
  * page's CORS rules — so the Go API's CORSAllowedOrigins does not need to list
- * linkedin.com for the extension to work.
+ * LinkedIn.com for the extension to work.
  */
 
 const RETRY_ALARM = "applymind-retry-queue";
 
 export default defineBackground(() => {
-  chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 1 });
+  // Initialize retry alarm ensuring periodic processing of the queue.
+  // Initialize periodic retry alarms to process the queue
+  void chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 1 });
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === RETRY_ALARM) void drainQueue();
   });

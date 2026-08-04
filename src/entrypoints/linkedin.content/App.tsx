@@ -2,17 +2,17 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Dot from "./Dot";
 import Sidebar, { type CoverLetterDraft, type CvPrompt } from "./Sidebar";
 import Toasts, { type Toast } from "./Toasts";
-import { readAndHash } from "../../lib/hash";
-import { encodeFile } from "../../lib/files";
-import { captureJob, type CapturedJob } from "../../lib/linkedin/extract";
-import { downloadSelectedResumeCard } from "../../lib/linkedin/resume-cards";
-import { attachWatchers, contextFor } from "../../lib/linkedin/watchers";
-import { matchedPhrase } from "../../lib/coverletter/keywords";
-import { send } from "../../lib/messaging";
-import type { ApplicationStatus, CV, CVVersion } from "../../lib/api/types";
-import type { SerialisedError } from "../../lib/api/errors";
-import { summarise, type QueueSummary } from "../../lib/queue/queue";
-import { watchQueue } from "../../lib/queue/storage";
+import { readAndHash } from "@/lib/hash";
+import { encodeFile } from "@/lib/files";
+import { captureJob, type CapturedJob } from "@/lib/linkedin/extract";
+import { downloadSelectedResumeCard } from "@/lib/linkedin/resume-cards";
+import { attachWatchers, contextFor } from "@/lib/linkedin/watchers";
+import { matchedPhrase } from "@/lib/coverletter/keywords";
+import { send } from "@/lib/messaging";
+import type { ApplicationStatus, CV, CVVersion } from "@/lib/api/types";
+import type { SerialisedError } from "@/lib/api/errors";
+import { summarise, type QueueSummary } from "@/lib/queue/queue";
+import { watchQueue } from "@/lib/queue/storage";
 
 /**
  * Tracking is remembered per tab and resets on the next visit, which
@@ -294,7 +294,10 @@ export default function App() {
 
       try {
         const response = await fetch(url);
-        if (!response.ok) throw new Error(`Could not read that resume (status ${response.status}).`);
+        if (!response.ok) {
+          toast("fault", `Could not read that resume (status ${response.status}).`);
+          return;
+        }
         const bytes = await response.arrayBuffer();
         const contentType = response.headers.get("content-type") ?? "application/pdf";
         const filename = filenameHint ?? "resume.pdf";
