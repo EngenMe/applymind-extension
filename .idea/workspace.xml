@@ -4,12 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain.">
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -18,6 +15,9 @@
   </component>
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
+  </component>
+  <component name="ProblemsViewState">
+    <option name="selectedTabId" value="CurrentFile" />
   </component>
   <component name="ProjectColorInfo">{
   &quot;customColor&quot;: &quot;&quot;,
@@ -81,7 +81,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785846340478</updated>
     </task>
-    <option name="localTasksCounter" value="3" />
+    <task id="LOCAL-00003" summary="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events.">
+      <option name="closed" value="true" />
+      <created>1785867712306</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1785867712306</updated>
+    </task>
+    <option name="localTasksCounter" value="4" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -90,6 +98,8 @@
   <component name="VcsManagerConfiguration">
     <MESSAGE value="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process." />
     <MESSAGE value="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain." />
-    <option name="LAST_COMMIT_MESSAGE" value="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain." />
+    <MESSAGE value="Strip forced resume download prompt on LinkedIn by removing response headers and auto-closing stray tabs&#10;&#10;- Implement rule to modify Content-Disposition headers for LinkedIn's resume download links.&#10;- Add logic to detect and close tabs showing LinkedIn resume resources automatically.&#10;- Update browser permissions to include LinkedIn's domain." />
+    <MESSAGE value="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events." />
+    <option name="LAST_COMMIT_MESSAGE" value="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events." />
   </component>
 </project>
