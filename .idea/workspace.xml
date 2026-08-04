@@ -6,8 +6,10 @@
   <component name="ChangeListManager">
     <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Enhance LinkedIn integration with shadow DOM handling, resume download extraction, and improved watchers&#10;&#10;- Add utilities to access LinkedIn's shadow DOM for modal and event handling.&#10;- Implement logic for fetching real resume download links.&#10;- Introduce accessibility-driven heuristics for job title, company name, and description parsing.&#10;- Update watchers to monitor shadow DOM and improved interaction tracking.&#10;- Set a default production backend URL for seamless setup without popup configuration.&#10;- Adjust browser permissions for new backend domain.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/wxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/wxt.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/watchers.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />

@@ -1,12 +1,11 @@
 import { looksLikeCoverLetterField, isAcceptedCoverLetterFile, type FieldContext } from "../coverletter/keywords";
-import { readResumeCard, isResumeSection, selectedResumeCard, selectedResumeCardElement, type ResumeCardInfo } from "./resume-cards";
+import { readResumeCard, isResumeSection, selectedResumeCard, downloadSelectedResumeCard, type ResumeCardInfo } from "./resume-cards";
 import { isAmbryDownloadLink, parseAmbryFilename } from "./resume-download";
 import {
   APPLY_BUTTON_SELECTORS,
   APPLY_MODAL_SELECTORS,
   ADVANCE_BUTTON_SELECTORS,
   RESUME_CARD_SELECTOR,
-  RESUME_DOWNLOAD_BUTTON_SELECTOR,
   matchesAny,
 } from "./selectors";
 import { linkedinRoot, realTarget } from "./shadow";
@@ -97,9 +96,7 @@ export function attachWatchers(watchers: Watchers): () => void {
     // card's own download control as a side effect, which produces the real
     // ambry link click the branch above is watching for.
     if (matchesAny(target, ADVANCE_BUTTON_SELECTORS)) {
-      const card = selectedResumeCardElement(linkedinRoot());
-      const downloadButton = card?.querySelector<HTMLElement>(RESUME_DOWNLOAD_BUTTON_SELECTOR);
-      downloadButton?.click();
+      downloadSelectedResumeCard();
       // Falls through — Next is not otherwise intercepted, so its own
       // navigation proceeds unaffected.
     }

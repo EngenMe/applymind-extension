@@ -4,9 +4,11 @@ import {
   RESUME_CARD_META_SELECTOR,
   RESUME_CARD_SELECTED_CLASS,
   RESUME_CARD_SELECTOR,
+  RESUME_DOWNLOAD_BUTTON_SELECTOR,
   APPLY_MODAL_SELECTORS,
   firstMatch,
 } from "./selectors";
+import { linkedinRoot } from "./shadow";
 
 /** What can be read off a saved-resume card — never real file bytes. */
 export interface ResumeCardInfo {
@@ -64,4 +66,19 @@ export function selectedResumeCardElement(root: ParentNode = document): Element 
 export function selectedResumeCard(root: ParentNode = document): ResumeCardInfo | null {
   const card = selectedResumeCardElement(root);
   return card ? readResumeCard(card) : null;
+}
+
+/**
+ * Clicks the currently selected resume card's own download control, the
+ * same trick used when advancing past the resume step: LinkedIn never
+ * exposes a saved resume's bytes on its own, so this is the only way to get
+ * real bytes for it. Returns whether a card and its download button were
+ * both found — the actual bytes arrive later, asynchronously, through the
+ * ambry-link click this produces (handled in watchers.ts).
+ */
+export function downloadSelectedResumeCard(): boolean {
+  const card = selectedResumeCardElement(linkedinRoot());
+  const downloadButton = card?.querySelector<HTMLElement>(RESUME_DOWNLOAD_BUTTON_SELECTOR);
+  downloadButton?.click();
+  return Boolean(downloadButton);
 }
