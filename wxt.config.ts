@@ -7,6 +7,17 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   modules: ["@wxt-dev/module-react"],
   srcDir: "src",
+  // Without this, `wxt dev` launches a fresh, throwaway browser profile every
+  // run — chrome.storage.local (where the popup saves the API key) lives
+  // inside that profile, so a new one each time means re-entering the key
+  // every session. Pointing at a fixed directory and keeping changes makes
+  // dev mode behave like a real installed extension: configure once, it
+  // persists. `.wxt/` is already git-ignored, so this directory never gets
+  // committed.
+  webExt: {
+    chromiumProfile: "./.wxt/chrome-profile",
+    keepProfileChanges: true,
+  },
   manifest: {
     name: "ApplyMind",
     description: "Tracks which CV and cover letter you sent to every job.",
