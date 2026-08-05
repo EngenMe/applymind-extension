@@ -41,51 +41,6 @@ export const DESCRIPTION_SELECTORS = [
   "article.jobs-description__container",
 ] as const;
 
-/** The modal LinkedIn opens for Easy Apply — the form fields live inside it. */
-export const APPLY_MODAL_SELECTORS = [
-  ".jobs-easy-apply-modal",
-  "div[data-test-modal][role='dialog']",
-  ".artdeco-modal[role='dialog']",
-] as const;
-
-/**
- * A saved-resume card inside the Easy Apply modal. LinkedIn shows resumes as a
- * radio-style card list — one is pre-selected by default — rather than a live
- * file input. Selecting one never produces a File object: LinkedIn holds those
- * bytes server-side, so this is a genuinely different capture path from a real
- * upload.
- */
-export const RESUME_CARD_SELECTOR = ".jobs-document-upload-redesign-card__container";
-export const RESUME_CARD_SELECTED_CLASS = "jobs-document-upload-redesign-card__container--selected";
-export const RESUME_CARD_FILENAME_SELECTOR = ".jobs-document-upload-redesign-card__file-name";
-
-/**
- * The line under the filename, e.g. "58 KB · Last used on 8/3/2026". Matches
- * anything starting with a size, since the exact wrapper class looks
- * build-generated and is not safe to depend on.
- */
-export const RESUME_CARD_META_SELECTOR = "p.t-12.t-black--light";
-
-/** A resume card's own download control, exactly as LinkedIn labels it. */
-export const RESUME_DOWNLOAD_BUTTON_SELECTOR = "[aria-label^='Download resume']";
-
-/**
- * The button that moves past the resume step — usually "Next", but LinkedIn
- * swaps the label to "Review" on the last step before submitting, and
- * possibly other labels on other steps. LinkedIn never fetches a
- * previously-saved resume's bytes on its own — it already has the file
- * server-side and just references it by id — so a click on any of these is
- * the only reliable moment to trigger a real download of whichever resume
- * is currently selected, ourselves, via RESUME_DOWNLOAD_BUTTON_SELECTOR.
- */
-export const ADVANCE_BUTTON_SELECTORS = [
-  "[data-easy-apply-next-button]",
-  "[data-live-test-easy-apply-next-button]",
-  "[data-live-test-easy-apply-review-button]",
-  "[aria-label='Continue to next step']",
-  "[aria-label='Review your application']",
-] as const;
-
 export function firstMatch(selectors: readonly string[], root: ParentNode = document): Element | null {
   for (const selector of selectors) {
     const found = root.querySelector(selector);

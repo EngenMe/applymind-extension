@@ -2,17 +2,16 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import Dot from "./Dot";
 import Sidebar, { type CoverLetterDraft, type CvPrompt } from "./Sidebar";
 import Toasts, { type Toast } from "./Toasts";
-import { readAndHash } from "@/lib/hash";
-import { encodeFile } from "@/lib/files";
-import { captureJob, type CapturedJob } from "@/lib/linkedin/extract";
-import { downloadSelectedResumeCard } from "@/lib/linkedin/resume-cards";
-import { attachWatchers, contextFor } from "@/lib/linkedin/watchers";
-import { matchedPhrase } from "@/lib/coverletter/keywords";
-import { send } from "@/lib/messaging";
-import type { ApplicationStatus, CV, CVVersion } from "@/lib/api/types";
-import type { SerialisedError } from "@/lib/api/errors";
-import { summarise, type QueueSummary } from "@/lib/queue/queue";
-import { watchQueue } from "@/lib/queue/storage";
+import { readAndHash } from "../../lib/hash";
+import { encodeFile } from "../../lib/files";
+import { captureJob, type CapturedJob } from "../../lib/linkedin/extract";
+import { attachWatchers, contextFor } from "../../lib/linkedin/watchers";
+import { matchedPhrase } from "../../lib/coverletter/keywords";
+import { send } from "../../lib/messaging";
+import type { ApplicationStatus, CV, CVVersion } from "../../lib/api/types";
+import type { SerialisedError } from "../../lib/api/errors";
+import { summarise, type QueueSummary } from "../../lib/queue/queue";
+import { watchQueue } from "../../lib/queue/storage";
 
 /**
  * Tracking is remembered per tab and resets on the next visit, which
@@ -65,15 +64,9 @@ export default function App() {
   const [sync, setSync] = useState<QueueSummary>({ state: "synced", pending: 0, failed: 0 });
 
   // The bytes of the CV the user picked, kept so an upload can follow a match
-  // without asking them to choose the file again. bytes is null when the page
-  // would not let us read the file, or when there was never a real File at
-  // all (a saved-resume card selection) — either way, nothing to upload.
-  const pendingCV = useRef<{ file: File | null; bytes: ArrayBuffer | null } | null>(null);
-
-  // Distinguishes "still waiting on a try-download attempt" from "the user
-  // moved on" for the watchdog below — bumped on every new attempt so a
-  // stale timeout from an earlier click can't clobber a newer one.
-  const downloadAttempt = useRef(0);
+  // without asking them to choose the file again. Null when the page's upload
+  // widget would not let us read it.
+  const pendingCV = useRef<{ file: File; bytes: ArrayBuffer | null } | null>(null);
 
   const toast = useCallback((tone: Toast["tone"], message: string) => {
     const entry: Toast = { id: crypto.randomUUID(), tone, message };
@@ -146,39 +139,26 @@ export default function App() {
   /**
    * Flow 3, from the extension side. The backend runs the decision tree; this
    * carries out whichever of the four outcomes came back.
-   *
-   * Shared by both capture paths: a real file upload (sha256 + exact size,
-   * bytes available for a follow-up POST /cvs) and a saved-resume card
-   * selection (filename + an approximate display size only, no bytes ever —
-   * LinkedIn holds those server-side). `canUpload` is what tells the two
-   * apart downstream: every "cannot upload" prompt already falls back to
-   * ApplyMind's own file picker, which works regardless of which path got us
-   * there.
    */
-  const runCVMatch = useCallback(
-    async (input: {
-      filename: string;
-      sha256?: string;
-      sizeBytes?: number;
-      file: File | null;
-      bytes: ArrayBuffer | null;
-    }) => {
+  const handleCVFile = useCallback(
+    async (file: File) => {
       setCvBusy(true);
       setCvPrompt(null);
       setCvNotice(null);
       try {
-        pendingCV.current = { file: input.file, bytes: input.bytes };
+        const { sha256, bytes } = await readAndHash(file);
+        pendingCV.current = { file, bytes };
 
         const result = await send({
           type: "MATCH_CV",
           query: {
-            sha256_hash: input.sha256,
-            filename: input.filename,
-            file_size_bytes: input.sizeBytes,
+            sha256_hash: sha256 ?? undefined,
+            filename: file.name,
+            file_size_bytes: bytes ? file.size : undefined,
           },
         });
 
-        const canUpload = input.bytes !== null;
+        const canUpload = bytes !== null;
 
         if (result.outcome === "matched" && result.version) {
           selectVersion(result.version, `CV matched: ${result.version.original_filename}`);
@@ -186,17 +166,16 @@ export default function App() {
         }
 
         if (result.outcome === "new_version" && result.cv) {
-          if (!canUpload || !input.file) {
-            // The tree says this is a new version of a CV we know, but there
-            // is nothing to upload — either the page would not let us read the
-            // bytes, or this came from a saved-resume card with no File at
-            // all. Ask for the file rather than dropping a version on the floor.
-            setCvPrompt({ kind: "repick", cvName: result.cv.name, cvId: result.cv.id });
+          if (!canUpload) {
+            // The tree says this is a new version of a CV we know, but the page
+            // never let us read the bytes, so there is nothing to upload. Ask
+            // for the file rather than dropping a version on the floor.
+            setCvPrompt({ kind: "repick", cvName: result.cv.name });
             return;
           }
           const uploaded = await send({
             type: "UPLOAD_CV",
-            file: await encodeFile(input.file, pendingCV.current?.bytes ?? undefined),
+            file: await encodeFile(file, pendingCV.current?.bytes ?? undefined),
             cvId: result.cv.id,
           });
           await refreshCVs();
@@ -218,7 +197,7 @@ export default function App() {
           return;
         }
 
-        setCvPrompt({ kind: "unknown", filename: input.filename, canUpload });
+        setCvPrompt({ kind: "unknown", filename: file.name, canUpload });
       } catch (error) {
         toast("fault", errorMessage(error));
       } finally {
@@ -226,137 +205,6 @@ export default function App() {
       }
     },
     [refreshCVs, selectVersion, toast],
-  );
-
-  /** A real file, read from a genuine `<input type="file">` change. */
-  const handleCVFile = useCallback(
-    async (file: File) => {
-      const { sha256, bytes } = await readAndHash(file);
-      await runCVMatch({
-        filename: file.name,
-        sha256: sha256 ?? undefined,
-        sizeBytes: bytes ? file.size : undefined,
-        file,
-        bytes,
-      });
-    },
-    [runCVMatch],
-  );
-
-  /**
-   * A saved-resume card selected in LinkedIn's Easy Apply modal — including
-   * LinkedIn's own default pre-selection, which fires no event at all. There
-   * is no File here; only a filename and a rounded display size, which is
-   * exactly Flow 3's "hash unavailable" branch, so it goes through the same
-   * decision tree and will usually land on the Decision 5 confirmation prompt
-   * rather than needing real bytes.
-   */
-  const handleResumeCard = useCallback(
-    async (info: { filename: string; approxSizeBytes: number | null }) => {
-      await runCVMatch({
-        filename: info.filename,
-        sha256: undefined,
-        sizeBytes: info.approxSizeBytes ?? undefined,
-        file: null,
-        bytes: null,
-      });
-    },
-    [runCVMatch],
-  );
-
-  /**
-   * What to do with the bytes a try-download fetch produces, remembered
-   * across that async gap so the user's choice is carried out directly
-   * instead of asking again. null means "let runCVMatch decide as normal" —
-   * the path a plain Next/Review-triggered background fetch always takes.
-   */
-  const directUploadIntent = useRef<{ cvId?: string } | null>(null);
-
-  /**
-   * LinkedIn's own "Download resume" flow just navigated to its signed
-   * direct-download URL. Content scripts cannot read a file the browser
-   * saves to disk, so this fetches that same URL ourselves — an ordinary
-   * authenticated GET, independent of whatever native download the click
-   * also triggers.
-   *
-   * Two different things can be waiting on this: a background Next/Review
-   * capture, which should run through the normal match pipeline like any
-   * other file; or an explicit "Upload it now" / "New version of it" click
-   * on a prompt that already had no real bytes to act on — that already
-   * told us what to do, so re-running the match and asking again would just
-   * repeat the same question. directUploadIntent tells the two apart.
-   */
-  const handleResumeDownloadLink = useCallback(
-    async (url: string, filenameHint: string | null) => {
-      downloadAttempt.current += 1;
-      const intent = directUploadIntent.current;
-      directUploadIntent.current = null;
-
-      try {
-        const response = await fetch(url);
-        if (!response.ok) {
-          toast("fault", `Could not read that resume (status ${response.status}).`);
-          return;
-        }
-        const bytes = await response.arrayBuffer();
-        const contentType = response.headers.get("content-type") ?? "application/pdf";
-        const filename = filenameHint ?? "resume.pdf";
-        const file = new File([bytes], filename, { type: contentType });
-
-        if (intent !== null) {
-          setCvBusy(true);
-          try {
-            const uploaded = await send({ type: "UPLOAD_CV", file: await encodeFile(file), cvId: intent.cvId });
-            await refreshCVs();
-            selectVersion(uploaded.version, `Saved as ${uploaded.cv.name}.`);
-          } finally {
-            setCvBusy(false);
-          }
-          return;
-        }
-
-        await handleCVFile(file);
-      } catch (error) {
-        toast("fault", errorMessage(error));
-      }
-    },
-    [handleCVFile, refreshCVs, selectVersion, toast],
-  );
-
-  /**
-   * "Try to fetch it automatically" from a prompt that had no real bytes.
-   * `then` is the action the user actually asked for — "upload it" or
-   * "attach as a new version of this CV" — carried out directly by
-   * handleResumeDownloadLink once the bytes arrive, rather than re-running
-   * the match and showing the same prompt again. If nothing comes back
-   * within the watchdog window, this falls back to asking the person to
-   * pick the file themselves rather than leaving the sidebar stuck on
-   * "Checking…" forever.
-   */
-  const tryAutomaticDownload = useCallback(
-    (then: { cvId?: string }) => {
-      const attemptId = ++downloadAttempt.current;
-      directUploadIntent.current = then;
-      setCvPrompt(null);
-
-      const found = downloadSelectedResumeCard();
-      if (!found) {
-        directUploadIntent.current = null;
-        toast("fault", "Could not find that resume's download button. Choose the file yourself instead.");
-        return;
-      }
-
-      setCvBusy(true);
-      window.setTimeout(() => {
-        // A later attempt (or a completed one, which also bumps the counter)
-        // means this timeout is stale — only the most recent attempt acts.
-        if (downloadAttempt.current !== attemptId) return;
-        directUploadIntent.current = null;
-        setCvBusy(false);
-        toast("fault", "That took too long. Choose the file yourself instead.");
-      }, 8000);
-    },
-    [toast],
   );
 
   /** Terminal Outcome 4's "upload now", and the two upload branches of Decision 5. */
@@ -369,11 +217,9 @@ export default function App() {
       }
       setCvBusy(true);
       try {
-        // bytes is only ever set alongside a real File (see runCVMatch) — a
-        // saved-resume card always sets both to null together.
         const uploaded = await send({
           type: "UPLOAD_CV",
-          file: await encodeFile(pending.file!, pending.bytes),
+          file: await encodeFile(pending.file, pending.bytes),
           cvId,
         });
         await refreshCVs();
@@ -404,16 +250,6 @@ export default function App() {
         openSidebar();
         void handleCVFile(file);
       },
-      onResumeCard: (info) => {
-        if (!active) return;
-        openSidebar();
-        void handleResumeCard(info);
-      },
-      onResumeDownloadLink: (url, filenameHint) => {
-        if (!active) return;
-        openSidebar();
-        void handleResumeDownloadLink(url, filenameHint);
-      },
       onCoverLetterFile: (file, accepted) => {
         if (!active) return;
         openSidebar();
@@ -431,7 +267,7 @@ export default function App() {
         setCoverLetter((current) => ({ ...current, mode: "text", text: value, capturedFrom: phrase }));
       },
     });
-  }, [active, handleCVFile, handleResumeCard, handleResumeDownloadLink, openSidebar, toast]);
+  }, [active, handleCVFile, openSidebar, toast]);
 
   const toggleActive = useCallback(() => {
     setActive((current) => {
@@ -514,10 +350,6 @@ export default function App() {
             }
             if (choice.action === "upload-new") {
               await uploadPendingCV(undefined);
-              return;
-            }
-            if (choice.action === "try-download") {
-              tryAutomaticDownload(choice.then.action === "new-version" ? { cvId: choice.then.cvId } : {});
               return;
             }
             setCvPrompt(null);

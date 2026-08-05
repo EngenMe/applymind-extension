@@ -5,27 +5,25 @@ import {
   matchCV,
   saveCoverLetterFile,
   uploadCV,
-} from "@/lib/api/backend";
-import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
-import { getConfig, isConfigured } from "@/lib/config";
-import { decodeFile } from "@/lib/files";
-import type { Message, Reply, SaveResult } from "@/lib/messaging";
-import { enqueue, clearFailed, flush, summary, type QueueEntry } from "@/lib/queue/queue";
-import { queueStore } from "@/lib/queue/storage";
+} from "../lib/api/backend";
+import { isRetryable, serialiseError, type SerialisedError } from "../lib/api/errors";
+import { getConfig, isConfigured } from "../lib/config";
+import { decodeFile } from "../lib/files";
+import type { Message, Reply, SaveResult } from "../lib/messaging";
+import { enqueue, clearFailed, flush, summary, type QueueEntry } from "../lib/queue/queue";
+import { queueStore } from "../lib/queue/storage";
 
 /**
  * The background worker owns every network call. Two reasons, both load
  * bearing: the API key never enters the LinkedIn page context, and requests
  * made from the extension origin with host permissions are not subject to the
  * page's CORS rules — so the Go API's CORSAllowedOrigins does not need to list
- * LinkedIn.com for the extension to work.
+ * linkedin.com for the extension to work.
  */
 
 const RETRY_ALARM = "applymind-retry-queue";
 
 export default defineBackground(() => {
-  // Initialize retry alarm ensuring periodic processing of the queue.
-  // Initialize periodic retry alarms to process the queue
   void chrome.alarms.create(RETRY_ALARM, { periodInMinutes: 1 });
   chrome.alarms.onAlarm.addListener((alarm) => {
     if (alarm.name === RETRY_ALARM) void drainQueue();
@@ -45,93 +43,8 @@ export default defineBackground(() => {
     return true;
   });
 
-  void suppressResumeDownloadPrompt();
-  watchForStrayResumeTabs();
   void drainQueue();
 });
-
-/**
- * Stripping Content-Disposition in suppressResumeDownloadPrompt() below
- * stops the forced *download*, but a PDF with no attachment header is still
- * a browser-navigable resource — clicking it now opens a plain new tab
- * showing the file instead. This closes that tab the moment it appears.
- * Host permission for linkedin.com (already granted, for the rule below)
- * is what lets `tab.url` be visible here without the broader "tabs"
- * permission.
- */
-const AMBRY_TAB_PATTERN = /linkedin\.com\/ambry\//;
-
-function closeIfAmbryTab(tabId: number | undefined, url: string | undefined): void {
-  if (tabId === undefined || !url || !AMBRY_TAB_PATTERN.test(url)) return;
-  chrome.tabs.remove(tabId).catch(() => {
-    // Already closed, or the id was stale by the time we acted — nothing to do.
-  });
-}
-
-function watchForStrayResumeTabs(): void {
-  if (!chrome.tabs?.onCreated) return;
-  chrome.tabs.onCreated.addListener((tab) => {
-    closeIfAmbryTab(tab.id, tab.url ?? tab.pendingUrl);
-  });
-  chrome.tabs.onUpdated.addListener((tabId, changeInfo) => {
-    closeIfAmbryTab(tabId, changeInfo.url);
-  });
-}
-
-const AMBRY_HEADER_RULE_ID = 1;
-
-/**
- * Experimental: strips the response header LinkedIn's resume-download URL
- * (linkedin.com/ambry/...) uses to force the browser's native "Save As"
- * dialog, so the extension can read the same bytes without also dropping a
- * file into the user's Downloads folder on every application.
- *
- * This only affects a real HTTP response's Content-Disposition header. If
- * LinkedIn instead builds the save from a client-side `blob:` URL — which
- * carries no HTTP headers of its own — this rule has nothing to act on and
- * the native save prompt will still appear; that would mean the download
- * is happening at the JavaScript layer, not the network layer, and this
- * approach cannot reach it. declarativeNetRequest is Chrome-only in this
- * codebase's Firefox target (MV2), so this silently no-ops there.
- */
-async function suppressResumeDownloadPrompt(): Promise<void> {
-  if (!chrome.declarativeNetRequest?.updateDynamicRules) return;
-  try {
-    await chrome.declarativeNetRequest.updateDynamicRules({
-      removeRuleIds: [AMBRY_HEADER_RULE_ID],
-      addRules: [
-        {
-          id: AMBRY_HEADER_RULE_ID,
-          priority: 1,
-          condition: {
-            urlFilter: "||linkedin.com/ambry/",
-            resourceTypes: [
-              "main_frame",
-              "sub_frame",
-              "xmlhttprequest",
-              "other",
-              "media",
-              "object",
-            ] as chrome.declarativeNetRequest.ResourceType[],
-          },
-          action: {
-            type: "modifyHeaders" as chrome.declarativeNetRequest.RuleActionType,
-            responseHeaders: [
-              {
-                header: "content-disposition",
-                operation: "remove" as chrome.declarativeNetRequest.HeaderOperation,
-              },
-            ],
-          },
-        },
-      ],
-    });
-  } catch (error) {
-    // Best-effort: the extension still works without this, just with the
-    // native save prompt appearing.
-    console.error("applymind: could not register ambry header rule", error);
-  }
-}
 
 async function handle(message: Message): Promise<unknown> {
   switch (message.type) {

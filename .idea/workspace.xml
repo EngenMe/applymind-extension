@@ -4,10 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Refactor LinkedIn résumé handling and update styling for improved functionality and consistency&#10;&#10;- Adjust logic for seamless résumé fetch and processing.&#10;- Replace instances of &quot;resume&quot; with &quot;résumé&quot; for textual accuracy.&#10;- Streamline input element styles and focus states.">
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -98,7 +97,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785867879097</updated>
     </task>
-    <option name="localTasksCounter" value="5" />
+    <task id="LOCAL-00005" summary="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download.">
+      <option name="closed" value="true" />
+      <created>1785868387326</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1785868387326</updated>
+    </task>
+    <option name="localTasksCounter" value="6" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -110,6 +117,7 @@
     <MESSAGE value="Strip forced resume download prompt on LinkedIn by removing response headers and auto-closing stray tabs&#10;&#10;- Implement rule to modify Content-Disposition headers for LinkedIn's resume download links.&#10;- Add logic to detect and close tabs showing LinkedIn resume resources automatically.&#10;- Update browser permissions to include LinkedIn's domain." />
     <MESSAGE value="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events." />
     <MESSAGE value="Refactor LinkedIn résumé handling and update styling for improved functionality and consistency&#10;&#10;- Adjust logic for seamless résumé fetch and processing.&#10;- Replace instances of &quot;resume&quot; with &quot;résumé&quot; for textual accuracy.&#10;- Streamline input element styles and focus states." />
-    <option name="LAST_COMMIT_MESSAGE" value="Refactor LinkedIn résumé handling and update styling for improved functionality and consistency&#10;&#10;- Adjust logic for seamless résumé fetch and processing.&#10;- Replace instances of &quot;resume&quot; with &quot;résumé&quot; for textual accuracy.&#10;- Streamline input element styles and focus states." />
+    <MESSAGE value="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download." />
+    <option name="LAST_COMMIT_MESSAGE" value="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download." />
   </component>
 </project>
