@@ -25,10 +25,28 @@ export default defineContentScript({
         container.append(host);
         const root = createRoot(host);
         root.render(<App />);
-        return root;
+
+        // LinkedIn's Easy Apply modal implements its own focus trap, which
+        // typically listens for focus/keyboard events on `document` and
+        // yanks focus back into the modal whenever something outside it
+        // gets focused — including our sidebar, since it renders as a
+        // separate element on the same page. Stopping these events at the
+        // shadow boundary, after our own React tree has already handled
+        // them, keeps typing working here without touching the modal at
+        // all; it never even sees that these events happened.
+        const isolate = (event: Event) => event.stopPropagation();
+        const isolatedEvents = ["keydown", "keyup", "keypress", "input", "focusin", "focusout"];
+        for (const type of isolatedEvents) {
+          container.addEventListener(type, isolate);
+        }
+
+        return { root, container, isolate, isolatedEvents };
       },
-      onRemove(root) {
-        root?.unmount();
+      onRemove(mounted) {
+        mounted?.root.unmount();
+        for (const type of mounted?.isolatedEvents ?? []) {
+          mounted?.container.removeEventListener(type, mounted.isolate);
+        }
       },
     });
 

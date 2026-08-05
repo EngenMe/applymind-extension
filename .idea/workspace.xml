@@ -4,7 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Remove redundant résumé-specific styling and switch to alias imports throughout LinkedIn components">
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add persistent Chromium profile for WebExt dev mode to retain API key and settings">
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Toasts.tsx" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/index.tsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/wxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/wxt.config.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -63,7 +67,7 @@
       <workItem from="1785788015322" duration="3888000" />
       <workItem from="1785826221892" duration="4052000" />
       <workItem from="1785838715335" duration="6861000" />
-      <workItem from="1785922317214" duration="1226000" />
+      <workItem from="1785922317214" duration="3414000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -121,7 +125,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785923498877</updated>
     </task>
-    <option name="localTasksCounter" value="8" />
+    <task id="LOCAL-00008" summary="Add persistent Chromium profile for WebExt dev mode to retain API key and settings">
+      <option name="closed" value="true" />
+      <created>1785924304518</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1785924304518</updated>
+    </task>
+    <option name="localTasksCounter" value="9" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -136,6 +148,8 @@
     <MESSAGE value="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download." />
     <MESSAGE value="Remove LinkedIn résumé handling and related tests&#10;&#10;- Delete logic and utilities for résumé card selection, download, and parsing.&#10;- Remove tests associated with résumé handling.&#10;- Simplify selectors, watchers, and imports by eliminating unused résumé-specific code." />
     <MESSAGE value="Remove redundant résumé-specific styling and switch to alias imports throughout LinkedIn components" />
-    <option name="LAST_COMMIT_MESSAGE" value="Remove redundant résumé-specific styling and switch to alias imports throughout LinkedIn components" />
+    <MESSAGE value="Fix" />
+    <MESSAGE value="Add persistent Chromium profile for WebExt dev mode to retain API key and settings" />
+    <option name="LAST_COMMIT_MESSAGE" value="Add persistent Chromium profile for WebExt dev mode to retain API key and settings" />
   </component>
 </project>

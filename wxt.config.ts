@@ -30,6 +30,17 @@ export default defineConfig({
       "https://*.execute-api.*.amazonaws.com/*",
       "http://localhost/*",
     ],
+    // The panel page is loaded into an <iframe> by the content script — a
+    // web page cannot load an extension page inside a frame unless it is
+    // explicitly listed here. chunks/* and assets/* cover the panel's JS
+    // and CSS bundles, whose filenames are content-hashed and change on
+    // every build.
+    web_accessible_resources: [
+      {
+        resources: ["panel.html", "chunks/*", "assets/*"],
+        matches: ["https://www.linkedin.com/*"],
+      },
+    ],
     action: { default_title: "ApplyMind" },
     browser_specific_settings: {
       gecko: { id: "applymind@example.com", strict_min_version: "115.0" },
