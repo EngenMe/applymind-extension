@@ -4,9 +4,11 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download.">
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Remove LinkedIn résumé handling and related tests&#10;&#10;- Delete logic and utilities for résumé card selection, download, and parsing.&#10;- Remove tests associated with résumé handling.&#10;- Simplify selectors, watchers, and imports by eliminating unused résumé-specific code.">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/linkedin/resume-cards.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/Sidebar.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -64,6 +66,7 @@
       <workItem from="1785788015322" duration="3888000" />
       <workItem from="1785826221892" duration="4052000" />
       <workItem from="1785838715335" duration="6861000" />
+      <workItem from="1785922317214" duration="1155000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -105,7 +108,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785868387326</updated>
     </task>
-    <option name="localTasksCounter" value="6" />
+    <task id="LOCAL-00006" summary="Remove LinkedIn résumé handling and related tests&#10;&#10;- Delete logic and utilities for résumé card selection, download, and parsing.&#10;- Remove tests associated with résumé handling.&#10;- Simplify selectors, watchers, and imports by eliminating unused résumé-specific code.">
+      <option name="closed" value="true" />
+      <created>1785923290895</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1785923290895</updated>
+    </task>
+    <option name="localTasksCounter" value="7" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -118,6 +129,7 @@
     <MESSAGE value="Improve LinkedIn resume handling with automatic fetch and enhanced upload flow&#10;&#10;- Add support for downloading selected resumes directly via LinkedIn's controls.&#10;- Update upload prompts to automatically fetch resume bytes when unavailable.&#10;- Integrate fallback to manual file selection for inaccessible downloads.&#10;- Refactor and streamline CV processing logic for better user experience.&#10;- Enhance watchers to handle asynchronous download events." />
     <MESSAGE value="Refactor LinkedIn résumé handling and update styling for improved functionality and consistency&#10;&#10;- Adjust logic for seamless résumé fetch and processing.&#10;- Replace instances of &quot;resume&quot; with &quot;résumé&quot; for textual accuracy.&#10;- Streamline input element styles and focus states." />
     <MESSAGE value="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download." />
-    <option name="LAST_COMMIT_MESSAGE" value="Update LinkedIn résumé handling, improve styling, and refine imports&#10;&#10;- Simplify résumé fetch and processing logic.&#10;- Ensure consistent import paths using aliases.&#10;- Enhance error handling and user feedback during résumé download." />
+    <MESSAGE value="Remove LinkedIn résumé handling and related tests&#10;&#10;- Delete logic and utilities for résumé card selection, download, and parsing.&#10;- Remove tests associated with résumé handling.&#10;- Simplify selectors, watchers, and imports by eliminating unused résumé-specific code." />
+    <option name="LAST_COMMIT_MESSAGE" value="Remove LinkedIn résumé handling and related tests&#10;&#10;- Delete logic and utilities for résumé card selection, download, and parsing.&#10;- Remove tests associated with résumé handling.&#10;- Simplify selectors, watchers, and imports by eliminating unused résumé-specific code." />
   </component>
 </project>

@@ -1,8 +1,8 @@
 import { useMemo, useRef, useState } from "react";
-import { APPLICATION_STATUSES, type ApplicationStatus, type CV, type CVVersion } from "../../lib/api/types";
-import { isAcceptedCoverLetterFile } from "../../lib/coverletter/keywords";
-import type { CapturedJob } from "../../lib/linkedin/extract";
-import type { QueueSummary } from "../../lib/queue/queue";
+import { APPLICATION_STATUSES, type ApplicationStatus, type CV, type CVVersion } from "@/lib/api/types";
+import { isAcceptedCoverLetterFile } from "@/lib/coverletter/keywords";
+import type { CapturedJob } from "@/lib/linkedin/extract";
+import type { QueueSummary } from "@/lib/queue/queue";
 
 export interface CoverLetterDraft {
   mode: "text" | "file";
@@ -128,7 +128,7 @@ export default function Sidebar(props: SidebarProps) {
                 value={job.jobDescription}
                 onChange={(event) => props.onJobChange({ ...job, jobDescription: event.target.value })}
                 rows={6}
-                className="mt-2 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] leading-relaxed focus-visible:border-ink focus-visible:outline-none"
+                className="mt-2 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] leading-relaxed focus-visible:outline-none"
               />
             </details>
           </div>
@@ -149,7 +149,7 @@ export default function Sidebar(props: SidebarProps) {
           <select
             value={props.selectedVersionId ?? ""}
             onChange={(event) => props.onSelectVersion(event.target.value || null)}
-            className="mt-1 w-full rounded-sm border border-rule bg-paper-raised px-2 py-1.5 text-[13px] focus-visible:border-ink focus-visible:outline-none"
+            className="mt-1 w-full rounded-sm border border-rule bg-paper-raised px-2 py-1.5 text-[13px] focus-visible:outline-none"
           >
             <option value="">No CV linked</option>
             {versions.map(({ cv, version }) => (
@@ -208,7 +208,7 @@ export default function Sidebar(props: SidebarProps) {
                 onChange={(event) => props.onCoverLetterChange({ ...coverLetter, text: event.target.value })}
                 rows={5}
                 placeholder="Paste or type what you sent."
-                className="mt-1 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] leading-relaxed focus-visible:border-ink focus-visible:outline-none"
+                className="mt-1 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] leading-relaxed focus-visible:outline-none"
               />
             </>
           ) : (
@@ -248,7 +248,7 @@ export default function Sidebar(props: SidebarProps) {
           <select
             value={status}
             onChange={(event) => setStatus(event.target.value as ApplicationStatus)}
-            className="w-full rounded-sm border border-rule bg-paper-raised px-2 py-1.5 text-[13px] focus-visible:border-ink focus-visible:outline-none"
+            className="w-full rounded-sm border border-rule bg-paper-raised px-2 py-1.5 text-[13px] focus-visible:outline-none"
           >
             {APPLICATION_STATUSES.map((option) => (
               <option key={option} value={option}>
@@ -261,7 +261,7 @@ export default function Sidebar(props: SidebarProps) {
             onChange={(event) => setNote(event.target.value)}
             rows={2}
             placeholder="Anything worth remembering about this one."
-            className="mt-2 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] focus-visible:border-ink focus-visible:outline-none"
+            className="mt-2 w-full resize-y rounded-sm border border-rule bg-paper-raised p-2 text-[12px] focus-visible:outline-none"
           />
         </Section>
       </div>
@@ -291,7 +291,7 @@ export default function Sidebar(props: SidebarProps) {
           type="button"
           disabled={!ready || saving}
           onClick={() => void save()}
-          className="mt-2 w-full cursor-pointer rounded-sm bg-ink px-3 py-2 text-[13px] font-semibold text-paper disabled:cursor-not-allowed disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-stamp focus-visible:outline-none"
+          className="mt-2 w-full cursor-pointer rounded-sm bg-ink px-3 py-2 text-[13px] font-semibold text-paper disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-stamp focus-visible:outline-none"
         >
           {saving ? "Saving…" : "Save application"}
         </button>
@@ -326,7 +326,7 @@ function Entry({ label, value, onChange }: { label: string; value: string; onCha
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder="Not found — add it"
-        className="w-full border-b border-transparent bg-transparent py-0.5 font-ledger hover:border-rule focus-visible:border-ink focus-visible:outline-none"
+        className="w-full border-b border-transparent bg-transparent py-0.5 font-ledger hover:border-rule focus-visible:outline-none"
       />
     </label>
   );
