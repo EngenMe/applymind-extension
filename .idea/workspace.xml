@@ -4,11 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Introduce standalone sidebar panel for LinkedIn Easy Apply workflow  &#10;&#10;- Decouple sidebar from LinkedIn DOM by running it in a genuine iframe.  &#10;- Enable secure communication between content script and panel via `postMessage`.  &#10;- Add standalone `panel.html`, `main.tsx`, and `PanelApp.tsx`.  &#10;- Streamline interaction handling for CV and cover letter processing.  &#10;- Update `wxt.config.ts` to include web-accessible resources for the panel.">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/linkedin.content/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
-    </list>
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Switch to alias imports in LinkedIn components and PanelApp for consistency" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -65,7 +61,7 @@
       <workItem from="1785788015322" duration="3888000" />
       <workItem from="1785826221892" duration="4052000" />
       <workItem from="1785838715335" duration="6861000" />
-      <workItem from="1785922317214" duration="4411000" />
+      <workItem from="1785922317214" duration="7639000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -139,7 +135,15 @@
       <option name="project" value="LOCAL" />
       <updated>1785929276754</updated>
     </task>
-    <option name="localTasksCounter" value="10" />
+    <task id="LOCAL-00010" summary="Switch to alias imports in LinkedIn components and PanelApp for consistency">
+      <option name="closed" value="true" />
+      <created>1785929358036</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1785929358036</updated>
+    </task>
+    <option name="localTasksCounter" value="11" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -157,6 +161,7 @@
     <MESSAGE value="Fix" />
     <MESSAGE value="Add persistent Chromium profile for WebExt dev mode to retain API key and settings" />
     <MESSAGE value="Introduce standalone sidebar panel for LinkedIn Easy Apply workflow  &#10;&#10;- Decouple sidebar from LinkedIn DOM by running it in a genuine iframe.  &#10;- Enable secure communication between content script and panel via `postMessage`.  &#10;- Add standalone `panel.html`, `main.tsx`, and `PanelApp.tsx`.  &#10;- Streamline interaction handling for CV and cover letter processing.  &#10;- Update `wxt.config.ts` to include web-accessible resources for the panel." />
-    <option name="LAST_COMMIT_MESSAGE" value="Introduce standalone sidebar panel for LinkedIn Easy Apply workflow  &#10;&#10;- Decouple sidebar from LinkedIn DOM by running it in a genuine iframe.  &#10;- Enable secure communication between content script and panel via `postMessage`.  &#10;- Add standalone `panel.html`, `main.tsx`, and `PanelApp.tsx`.  &#10;- Streamline interaction handling for CV and cover letter processing.  &#10;- Update `wxt.config.ts` to include web-accessible resources for the panel." />
+    <MESSAGE value="Switch to alias imports in LinkedIn components and PanelApp for consistency" />
+    <option name="LAST_COMMIT_MESSAGE" value="Switch to alias imports in LinkedIn components and PanelApp for consistency" />
   </component>
 </project>
