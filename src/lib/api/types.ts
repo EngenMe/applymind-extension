@@ -6,6 +6,7 @@
 
 export const APPLICATION_STATUSES = [
   "Saved",
+  "In Progress",
   "Applied",
   "Acknowledged",
   "In Review",
@@ -98,9 +99,48 @@ export interface CreateApplicationBody {
   note?: string | null;
 }
 
+/**
+ * applications.DuplicateWarning. Three widening circles: `likely_same_job` is
+ * this same posting, `cross_site` is that same posting saved from a different
+ * site, and `matches` is everything on record for the company.
+ */
+export interface DuplicateWarning {
+  company_name: string;
+  job_title?: string;
+  matches: Application[];
+  likely_same_job?: Application[];
+  cross_site?: Application[];
+}
+
 export interface CreateApplicationResponse {
   application: Application;
-  duplicate_warning?: { company_name: string; matches: Application[] };
+  duplicate_warning?: DuplicateWarning;
+  follow_up_due_at?: string;
+}
+
+/** GET /applications/check-duplicate. `duplicate: false` means nothing to say. */
+export interface CheckDuplicateResponse {
+  duplicate: boolean;
+  company_name?: string;
+  job_title?: string;
+  matches: Application[];
+  likely_same_job?: Application[];
+  cross_site?: Application[];
+}
+
+/**
+ * Body of PATCH /applications/{id}/complete — Flow 2, step 29. Every field is
+ * optional: "Mark as Complete" with nothing attached still means it was sent.
+ */
+export interface CompleteApplicationBody {
+  cv_version_id?: string | null;
+  cover_letter_text?: string | null;
+  note?: string | null;
+  completed_at?: string | null;
+}
+
+export interface CompleteApplicationResponse {
+  application: Application;
   follow_up_due_at?: string;
 }
 

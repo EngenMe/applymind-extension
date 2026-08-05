@@ -1,6 +1,9 @@
 import { ApiError, NetworkError } from "./errors";
 import { getConfig, isConfigured } from "../config";
 import type {
+  CheckDuplicateResponse,
+  CompleteApplicationBody,
+  CompleteApplicationResponse,
   CreateApplicationBody,
   CreateApplicationResponse,
   ListCVsResponse,
@@ -109,6 +112,36 @@ export function uploadCV(file: File, cvId?: string): Promise<UploadCVResponse> {
 /** POST /applications — Flow 1, step 17. */
 export function createApplication(body: CreateApplicationBody): Promise<CreateApplicationResponse> {
   return request<CreateApplicationResponse>("/applications", { method: "POST", body });
+}
+
+/**
+ * GET /applications/check-duplicate — the pre-flight the sidebar runs before
+ * saving, so a warning can be shown while cancelling is still free.
+ *
+ * The title sharpens the answer from "you have applied to this company" to "you
+ * may have applied to this job", and the job URL is what lets the backend tell
+ * whether a match came from a different site.
+ */
+export function checkDuplicate(query: {
+  company: string;
+  title?: string;
+  jobUrl?: string;
+}): Promise<CheckDuplicateResponse> {
+  const params = new URLSearchParams({ company: query.company });
+  if (query.title) params.set("title", query.title);
+  if (query.jobUrl) params.set("job_url", query.jobUrl);
+  return request<CheckDuplicateResponse>(`/applications/check-duplicate?${params.toString()}`);
+}
+
+/** PATCH /applications/{id}/complete — Flow 2, step 29. */
+export function completeApplication(
+    applicationId: string,
+    body: CompleteApplicationBody,
+): Promise<CompleteApplicationResponse> {
+  return request<CompleteApplicationResponse>(`/applications/${applicationId}/complete`, {
+    method: "PATCH",
+    body,
+  });
 }
 
 /** POST /applications/{id}/coverletter with a JSON body — kind = text. */

@@ -1,10 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Dot from "./Dot";
+import Dot from "@/components/Dot";
 import { captureJob } from "@/lib/linkedin/extract";
 import { attachWatchers, contextFor } from "@/lib/linkedin/watchers";
 import { matchedPhrase } from "@/lib/coverletter/keywords";
 import { send } from "@/lib/messaging";
-import { postToPanel, readEnvelope, type FromPanelMessage, type ToPanelMessage } from "@/lib/panel-messaging";
+import {
+  panelUrl,
+  postToPanel,
+  readEnvelope,
+  type FromPanelMessage,
+  type ToPanelMessage,
+} from "@/lib/panel-messaging";
 import { summarise, type QueueSummary } from "@/lib/queue/queue";
 import { watchQueue } from "@/lib/queue/storage";
 
@@ -12,6 +18,10 @@ import { watchQueue } from "@/lib/queue/storage";
  * Tracking is remembered per tab and resets on the next visit, which
  * sessionStorage gives us exactly — it is scoped to the tab and cleared when
  * the tab closes, and it survives LinkedIn's client-side navigation.
+ *
+ * It does not survive leaving LinkedIn, which is why Flow 2's handoff to the
+ * company's own site goes through chrome.storage.local instead — see
+ * lib/tracking/session.ts.
  */
 const ACTIVE_KEY = "applymind:active";
 
@@ -49,6 +59,7 @@ const PANEL_ORIGIN = new URL(chrome.runtime.getURL("/")).origin;
 export default function App() {
   const [active, setActive] = useState(readActive);
   const [sync, setSync] = useState<QueueSummary>({ state: "synced", pending: 0, failed: 0 });
+  const [panelOpen, setPanelOpen] = useState(false);
 
   const iframeRef = useRef<HTMLIFrameElement | null>(null);
   const panelReady = useRef(false);
@@ -68,25 +79,25 @@ export default function App() {
   const ensurePanel = useCallback((): HTMLIFrameElement => {
     if (iframeRef.current) return iframeRef.current;
     const iframe = document.createElement("iframe");
-    iframe.src = chrome.runtime.getURL("/panel.html");
+    iframe.src = panelUrl(window.location.origin);
     iframe.setAttribute("aria-label", "ApplyMind");
     iframe.style.cssText =
-      "all: initial; position: fixed; top: 0; right: 0; z-index: 2147483001; width: 380px; height: 100vh; border: 0; background: transparent;";
+        "all: initial; position: fixed; top: 0; right: 0; z-index: 2147483001; width: 380px; height: 100vh; border: 0; background: transparent;";
     document.body.append(iframe);
     iframeRef.current = iframe;
     return iframe;
   }, []);
 
   const sendToPanel = useCallback(
-    (message: ToPanelMessage) => {
-      const iframe = ensurePanel();
-      if (!panelReady.current || !iframe.contentWindow) {
-        pendingMessages.current.push(message);
-        return;
-      }
-      postToPanel(iframe.contentWindow, message, PANEL_ORIGIN);
-    },
-    [ensurePanel],
+      (message: ToPanelMessage) => {
+        const iframe = ensurePanel();
+        if (!panelReady.current || !iframe.contentWindow) {
+          pendingMessages.current.push(message);
+          return;
+        }
+        postToPanel(iframe.contentWindow, message, PANEL_ORIGIN);
+      },
+      [ensurePanel],
   );
 
   useEffect(() => {
@@ -107,6 +118,7 @@ export default function App() {
         iframeRef.current?.remove();
         iframeRef.current = null;
         panelReady.current = false;
+        setPanelOpen(false);
       }
     };
 
@@ -115,11 +127,12 @@ export default function App() {
   }, []);
 
   const openPanel = useCallback(
-    (freshJob = false) => {
-      ensurePanel();
-      sendToPanel({ type: "OPEN", job: captureJob(), fresh: freshJob });
-    },
-    [ensurePanel, sendToPanel],
+      (freshJob = false) => {
+        ensurePanel();
+        setPanelOpen(true);
+        sendToPanel({ type: "OPEN", job: captureJob(), fresh: freshJob, mode: "create" });
+      },
+      [ensurePanel, sendToPanel],
   );
 
   useEffect(() => {
@@ -132,6 +145,56 @@ export default function App() {
           writeActive(true);
         }
         openPanel(true);
+      },
+      onExternalApplyClick: () => {
+        // Flow 2, steps 2–11. "Apply on company website" opens the company's
+        // site in a new tab, so — unlike a same-tab navigation — this LinkedIn
+        // page stays exactly where it is. That means the sidebar can open here
+        // and now, synchronously, the same way Easy Apply does.
+        //
+        // This deliberately does not wait for the partial save. The save is a
+        // network round trip, and hanging the sidebar off its result made
+        // opening the panel depend on the backend being reachable and fast —
+        // the user clicked apply, so the sidebar should appear, full stop.
+        setActive(true);
+        writeActive(true);
+
+        const job = captureJob();
+        openPanel(true);
+
+        // The save still happens; when it comes back with an application id,
+        // the panel is switched into complete mode against it, so the button
+        // finishes that application rather than creating a second one. Until
+        // then the panel is already up and showing the job.
+        void send({
+          type: "START_EXTERNAL_TRACKING",
+          application: {
+            company_name: job.companyName,
+            job_title: job.jobTitle,
+            job_description: job.jobDescription,
+            job_url: job.jobUrl,
+            status: "In Progress",
+            applied_at: null,
+          },
+        })
+            .then((result) => {
+              if (result.tracked && result.applicationId) {
+                sendToPanel({
+                  type: "OPEN",
+                  job,
+                  fresh: false,
+                  mode: "complete",
+                  applicationId: result.applicationId,
+                });
+              }
+              // Not tracked means the save was queued offline: there is no id to
+              // complete against, so the panel stays in create mode and the
+              // Save button behaves as it always has.
+            })
+            .catch(() => {
+              // The panel is open regardless; a failed save surfaces through the
+              // sync indicator and the dashboard rather than closing it.
+            });
       },
       onCVFile: (file) => {
         if (!active) return;
@@ -161,5 +224,13 @@ export default function App() {
     });
   }, [openPanel]);
 
-  return <Dot active={active} sync={sync.state} onToggle={toggleActive} onOpen={() => openPanel(false)} />;
+  return (
+      <Dot
+          active={active}
+          sync={sync.state}
+          onToggle={toggleActive}
+          onOpen={() => openPanel(false)}
+          panelOpen={panelOpen}
+      />
+  );
 }

@@ -1,28 +1,40 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import Sidebar, { type CoverLetterDraft, type CvPrompt } from "../../components/Sidebar";
+import Sidebar, {
+  type CoverLetterDraft,
+  type CvPrompt,
+  type DuplicateNotice,
+  type SaveInput,
+} from "../../components/Sidebar";
 import Toasts, { type Toast } from "../../components/Toasts";
 import { encodeFile } from "@/lib/files";
 import { readAndHash } from "@/lib/hash";
 import type { CapturedJob } from "@/lib/linkedin/extract";
 import { send } from "@/lib/messaging";
-import type { ApplicationStatus, CV, CVVersion } from "@/lib/api/types";
+import type { CV, CVVersion } from "@/lib/api/types";
 import type { SerialisedError } from "@/lib/api/errors";
-import { postToContentScript, readEnvelope, type ToPanelMessage } from "@/lib/panel-messaging";
+import {
+  parentOriginFromLocation,
+  postToContentScript,
+  readEnvelope,
+  type PanelMode,
+  type ToPanelMessage,
+} from "@/lib/panel-messaging";
 import { summarise, type QueueSummary } from "@/lib/queue/queue";
 import { watchQueue } from "@/lib/queue/storage";
 
 /**
  * The panel is everything the sidebar does — capturing a CV match, saving
- * the application — except reading the LinkedIn page itself, which only the
- * content script can do. It runs as a genuine standalone extension page,
- * loaded into an <iframe> by the content script specifically so LinkedIn's
- * own page JavaScript (its Easy Apply modal's focus trap, keyboard-shortcut
- * handling) cannot see or intercept typing here — that was the whole reason
- * this lives in a separate document instead of being injected directly.
+ * the application — except reading the page itself, which only the content
+ * script can do. It runs as a genuine standalone extension page, loaded into
+ * an <iframe> by the content script specifically so the host page's own
+ * JavaScript (LinkedIn's Easy Apply focus trap, an ATS form's keyboard
+ * handling) cannot see or intercept typing here.
+ *
+ * Since Phase 13 the host page may be LinkedIn or a company's own application
+ * site, so the origin to trust is not a constant: the content script puts its
+ * origin in this page's URL and every message is checked against it.
  */
-
-/** The content script always runs on the actual LinkedIn page. */
-const PARENT_ORIGIN = "https://www.linkedin.com";
+const PARENT_ORIGIN = parentOriginFromLocation();
 
 const errorMessage = (error: unknown): string => {
   const serialised = error as SerialisedError;
@@ -33,11 +45,16 @@ export default function PanelApp() {
   const [job, setJob] = useState<CapturedJob | null>(null);
   const [toasts, setToasts] = useState<Toast[]>([]);
 
+  // create on LinkedIn, complete on the company's own site.
+  const [mode, setMode] = useState<PanelMode>("create");
+  const [applicationId, setApplicationId] = useState<string | null>(null);
+
   const [cvs, setCvs] = useState<CV[]>([]);
   const [selectedVersionId, setSelectedVersionId] = useState<string | null>(null);
   const [cvNotice, setCvNotice] = useState<string | null>(null);
   const [cvBusy, setCvBusy] = useState(false);
   const [cvPrompt, setCvPrompt] = useState<CvPrompt | null>(null);
+  const [duplicate, setDuplicate] = useState<DuplicateNotice | null>(null);
 
   const [coverLetter, setCoverLetter] = useState<CoverLetterDraft>({
     mode: "text",
@@ -87,102 +104,104 @@ export default function PanelApp() {
 
   /** Flow 3, from the panel side. The backend runs the decision tree; this carries out whichever of the four outcomes came back. */
   const handleCVFile = useCallback(
-    async (file: File) => {
-      setCvBusy(true);
-      setCvPrompt(null);
-      setCvNotice(null);
-      try {
-        const { sha256, bytes } = await readAndHash(file);
-        pendingCV.current = { file, bytes };
+      async (file: File) => {
+        setCvBusy(true);
+        setCvPrompt(null);
+        setCvNotice(null);
+        try {
+          const { sha256, bytes } = await readAndHash(file);
+          pendingCV.current = { file, bytes };
 
-        const result = await send({
-          type: "MATCH_CV",
-          query: {
-            sha256_hash: sha256 ?? undefined,
-            filename: file.name,
-            file_size_bytes: bytes ? file.size : undefined,
-          },
-        });
+          const result = await send({
+            type: "MATCH_CV",
+            query: {
+              sha256_hash: sha256 ?? undefined,
+              filename: file.name,
+              file_size_bytes: bytes ? file.size : undefined,
+            },
+          });
 
-        const canUpload = bytes !== null;
+          const canUpload = bytes !== null;
 
-        if (result.outcome === "matched" && result.version) {
-          selectVersion(result.version, `CV matched: ${result.version.original_filename}`);
-          return;
-        }
-
-        if (result.outcome === "new_version" && result.cv) {
-          if (!canUpload) {
-            setCvPrompt({ kind: "repick", cvName: result.cv.name });
+          if (result.outcome === "matched" && result.version) {
+            selectVersion(result.version, `CV matched: ${result.version.original_filename}`);
             return;
           }
-          const uploaded = await send({
-            type: "UPLOAD_CV",
-            file: await encodeFile(file, pendingCV.current?.bytes ?? undefined),
-            cvId: result.cv.id,
-          });
-          await refreshCVs();
-          selectVersion(uploaded.version, `New version of ${uploaded.cv.name} saved.`);
-          toast("stamp", `New version of ${uploaded.cv.name} detected and saved.`);
-          return;
-        }
 
-        if (result.outcome === "needs_confirmation" && result.confirmation && result.cv) {
-          setCvPrompt({
-            kind: "confirm",
-            cvId: result.cv.id,
-            cvName: result.confirmation.cv_name,
-            lastUsedAt: result.confirmation.last_used_at,
-            lastCompany: result.confirmation.last_company,
-            version: result.version ?? null,
-            canUpload,
-          });
-          return;
-        }
+          if (result.outcome === "new_version" && result.cv) {
+            if (!canUpload) {
+              setCvPrompt({ kind: "repick", cvName: result.cv.name });
+              return;
+            }
+            const uploaded = await send({
+              type: "UPLOAD_CV",
+              file: await encodeFile(file, pendingCV.current?.bytes ?? undefined),
+              cvId: result.cv.id,
+            });
+            await refreshCVs();
+            selectVersion(uploaded.version, `New version of ${uploaded.cv.name} saved.`);
+            toast("stamp", `New version of ${uploaded.cv.name} detected and saved.`);
+            return;
+          }
 
-        setCvPrompt({ kind: "unknown", filename: file.name, canUpload });
-      } catch (error) {
-        toast("fault", errorMessage(error));
-      } finally {
-        setCvBusy(false);
-      }
-    },
-    [refreshCVs, selectVersion, toast],
+          if (result.outcome === "needs_confirmation" && result.confirmation && result.cv) {
+            setCvPrompt({
+              kind: "confirm",
+              cvId: result.cv.id,
+              cvName: result.confirmation.cv_name,
+              lastUsedAt: result.confirmation.last_used_at,
+              lastCompany: result.confirmation.last_company,
+              version: result.version ?? null,
+              canUpload,
+            });
+            return;
+          }
+
+          setCvPrompt({ kind: "unknown", filename: file.name, canUpload });
+        } catch (error) {
+          toast("fault", errorMessage(error));
+        } finally {
+          setCvBusy(false);
+        }
+      },
+      [refreshCVs, selectVersion, toast],
   );
 
   const uploadPendingCV = useCallback(
-    async (cvId?: string) => {
-      const pending = pendingCV.current;
-      if (!pending?.bytes) {
-        toast("fault", "That file could not be read. Choose it again to save it.");
-        return;
-      }
-      setCvBusy(true);
-      try {
-        const uploaded = await send({
-          type: "UPLOAD_CV",
-          file: await encodeFile(pending.file, pending.bytes),
-          cvId,
-        });
-        await refreshCVs();
-        selectVersion(uploaded.version, `Saved as ${uploaded.cv.name}.`);
-      } catch (error) {
-        toast("fault", errorMessage(error));
-      } finally {
-        setCvBusy(false);
-      }
-    },
-    [refreshCVs, selectVersion, toast],
+      async (cvId?: string) => {
+        const pending = pendingCV.current;
+        if (!pending?.bytes) {
+          toast("fault", "That file could not be read. Choose it again to save it.");
+          return;
+        }
+        setCvBusy(true);
+        try {
+          const uploaded = await send({
+            type: "UPLOAD_CV",
+            file: await encodeFile(pending.file, pending.bytes),
+            cvId,
+          });
+          await refreshCVs();
+          selectVersion(uploaded.version, `Saved as ${uploaded.cv.name}.`);
+        } catch (error) {
+          toast("fault", errorMessage(error));
+        } finally {
+          setCvBusy(false);
+        }
+      },
+      [refreshCVs, selectVersion, toast],
   );
 
   const close = useCallback(() => {
-    postToContentScript({ type: "CLOSE" }, PARENT_ORIGIN);
+    if (PARENT_ORIGIN) postToContentScript({ type: "CLOSE" }, PARENT_ORIGIN);
   }, []);
 
   // Everything the content script hands over: the captured job (fresh or
-  // not), a real CV file picked on LinkedIn's own field, or a cover letter
-  // file/text captured from LinkedIn's own fields.
+  // not), a real CV file picked on the page's own field, or a cover letter
+  // file/text captured from it.
   useEffect(() => {
+    if (!PARENT_ORIGIN) return;
+
     const onMessage = (event: MessageEvent) => {
       if (event.origin !== PARENT_ORIGIN) return;
       const message = readEnvelope<ToPanelMessage>(event);
@@ -190,12 +209,15 @@ export default function PanelApp() {
 
       switch (message.type) {
         case "OPEN":
+          setMode(message.mode);
+          setApplicationId(message.applicationId ?? null);
           if (message.fresh) {
             setJob(message.job);
             setSelectedVersionId(null);
             setCvNotice(null);
             setCvPrompt(null);
             setCvBusy(false);
+            setDuplicate(null);
             setCoverLetter({ mode: "text", text: "", file: null, capturedFrom: null, error: null });
             pendingCV.current = null;
           } else {
@@ -231,88 +253,175 @@ export default function PanelApp() {
     return () => window.removeEventListener("message", onMessage);
   }, [handleCVFile, refreshCVs]);
 
-  const save = useCallback(
-    async (input: { status: ApplicationStatus; note: string; job: CapturedJob }) => {
-      const file = coverLetter.mode === "file" ? coverLetter.file : null;
-      const result = await send({
-        type: "SAVE_APPLICATION",
-        application: {
-          company_name: input.job.companyName,
-          job_title: input.job.jobTitle,
-          job_description: input.job.jobDescription,
-          job_url: input.job.jobUrl,
-          cv_version_id: selectedVersionId,
-          status: input.status,
-          applied_at: new Date().toISOString(),
-          cover_letter_text:
-            coverLetter.mode === "text" && coverLetter.text.trim() !== "" ? coverLetter.text : null,
-          note: input.note.trim() === "" ? null : input.note,
-        },
-        coverLetterFile: file ? await encodeFile(file) : undefined,
-      });
+  const coverLetterText =
+      coverLetter.mode === "text" && coverLetter.text.trim() !== "" ? coverLetter.text : null;
+  const coverLetterFile = coverLetter.mode === "file" ? coverLetter.file : null;
 
-      void refreshSync();
+  /** Flow 2, steps 28–39: the external form is submitted, finish the record. */
+  const finish = useCallback(
+      async (input: SaveInput, id: string) => {
+        const result = await send({
+          type: "COMPLETE_APPLICATION",
+          applicationId: id,
+          completion: {
+            cv_version_id: selectedVersionId,
+            cover_letter_text: coverLetterText,
+            note: input.note.trim() === "" ? null : input.note,
+            completed_at: new Date().toISOString(),
+          },
+          coverLetterFile: coverLetterFile ? await encodeFile(coverLetterFile) : undefined,
+        });
 
-      if (result.queued) {
-        toast("pending", "You're offline. Saved here and queued to sync.");
+        void refreshSync();
+
+        if (PARENT_ORIGIN) {
+          postToContentScript({ type: "COMPLETED", applicationId: id, queued: result.queued }, PARENT_ORIGIN);
+        }
+
+        if (result.queued) {
+          toast("pending", "You're offline. Marked complete here and queued to sync.");
+          close();
+          return;
+        }
+
+        if (result.coverLetterError) {
+          toast("fault", `Application completed, but the cover letter file did not attach: ${result.coverLetterError.message}`);
+        }
+
+        const score = result.completed?.application.ai_score;
+        toast(
+            "stamp",
+            score === null || score === undefined ? "Application completed." : `Application completed. AI match score: ${score}/10.`,
+        );
         close();
-        return;
-      }
+      },
+      [close, coverLetterFile, coverLetterText, refreshSync, selectedVersionId, toast],
+  );
 
-      if (result.coverLetterError) {
-        toast("fault", `Application saved, but the cover letter file did not attach: ${result.coverLetterError.message}`);
-      }
+  const save = useCallback(
+      async (input: SaveInput) => {
+        if (mode === "complete" && applicationId) {
+          await finish(input, applicationId);
+          return;
+        }
 
-      const score = result.created?.application.ai_score;
-      toast("stamp", score === null || score === undefined ? "Saved." : `Saved. AI match score: ${score}/10.`);
+        // The pre-flight. Asking before the write is the only way "cancel" can
+        // mean anything — POST /applications reports the same warning, but by
+        // then the application exists. A check that cannot be made is not allowed
+        // to stop a save, so every failure here falls through to saving.
+        if (!input.confirmedDuplicate) {
+          try {
+            const found = await send({
+              type: "CHECK_DUPLICATE",
+              query: {
+                company: input.job.companyName,
+                title: input.job.jobTitle,
+                jobUrl: input.job.jobUrl,
+              },
+            });
+            if (found.duplicate) {
+              setDuplicate({
+                companyName: found.company_name ?? input.job.companyName,
+                likelySame: found.likely_same_job ?? [],
+                crossSite: found.cross_site ?? [],
+                matches: found.matches ?? [],
+              });
+              return;
+            }
+          } catch {
+            // Offline, or the check itself failed. Save anyway.
+          }
+        }
 
-      if (result.created?.duplicate_warning) {
-        toast("pending", `You have applied to ${result.created.duplicate_warning.company_name} before.`);
-      }
-      close();
-    },
-    [close, coverLetter, refreshSync, selectedVersionId, toast],
+        setDuplicate(null);
+
+        const result = await send({
+          type: "SAVE_APPLICATION",
+          application: {
+            company_name: input.job.companyName,
+            job_title: input.job.jobTitle,
+            job_description: input.job.jobDescription,
+            job_url: input.job.jobUrl,
+            cv_version_id: selectedVersionId,
+            status: input.status,
+            applied_at: new Date().toISOString(),
+            cover_letter_text: coverLetterText,
+            note: input.note.trim() === "" ? null : input.note,
+          },
+          coverLetterFile: coverLetterFile ? await encodeFile(coverLetterFile) : undefined,
+        });
+
+        void refreshSync();
+
+        if (result.queued) {
+          toast("pending", "You're offline. Saved here and queued to sync.");
+          close();
+          return;
+        }
+
+        if (result.coverLetterError) {
+          toast("fault", `Application saved, but the cover letter file did not attach: ${result.coverLetterError.message}`);
+        }
+
+        const score = result.created?.application.ai_score;
+        toast("stamp", score === null || score === undefined ? "Saved." : `Saved. AI match score: ${score}/10.`);
+        close();
+      },
+      [
+        applicationId,
+        close,
+        coverLetterFile,
+        coverLetterText,
+        finish,
+        mode,
+        refreshSync,
+        selectedVersionId,
+        toast,
+      ],
   );
 
   if (!job) return null;
 
   return (
-    <>
-      <Toasts toasts={toasts} />
-      <Sidebar
-        job={job}
-        cvs={cvs}
-        cvBusy={cvBusy}
-        cvNotice={cvNotice}
-        cvPrompt={cvPrompt}
-        selectedVersionId={selectedVersionId}
-        coverLetter={coverLetter}
-        sync={sync}
-        onClose={close}
-        onJobChange={setJob}
-        onSelectVersion={setSelectedVersionId}
-        onPickCVFile={handleCVFile}
-        onResolvePrompt={async (choice) => {
-          if (choice.action === "use-existing" && choice.version) {
-            selectVersion(choice.version, `Using ${choice.version.original_filename}.`);
-            return;
-          }
-          if (choice.action === "new-version") {
-            await uploadPendingCV(choice.cvId);
-            return;
-          }
-          if (choice.action === "upload-new") {
-            await uploadPendingCV(undefined);
-            return;
-          }
-          setCvPrompt(null);
-        }}
-        onCoverLetterChange={setCoverLetter}
-        onRetrySync={async () => {
-          setSync(await send({ type: "RETRY_QUEUE" }));
-        }}
-        onSave={save}
-      />
-    </>
+      <>
+        <Toasts toasts={toasts} />
+        <Sidebar
+            job={job}
+            cvs={cvs}
+            cvBusy={cvBusy}
+            cvNotice={cvNotice}
+            cvPrompt={cvPrompt}
+            selectedVersionId={selectedVersionId}
+            coverLetter={coverLetter}
+            sync={sync}
+            mode={mode}
+            duplicate={duplicate}
+            onDismissDuplicate={() => setDuplicate(null)}
+            onClose={close}
+            onJobChange={setJob}
+            onSelectVersion={setSelectedVersionId}
+            onPickCVFile={handleCVFile}
+            onResolvePrompt={async (choice) => {
+              if (choice.action === "use-existing" && choice.version) {
+                selectVersion(choice.version, `Using ${choice.version.original_filename}.`);
+                return;
+              }
+              if (choice.action === "new-version") {
+                await uploadPendingCV(choice.cvId);
+                return;
+              }
+              if (choice.action === "upload-new") {
+                await uploadPendingCV(undefined);
+                return;
+              }
+              setCvPrompt(null);
+            }}
+            onCoverLetterChange={setCoverLetter}
+            onRetrySync={async () => {
+              setSync(await send({ type: "RETRY_QUEUE" }));
+            }}
+            onSave={save}
+        />
+      </>
   );
 }

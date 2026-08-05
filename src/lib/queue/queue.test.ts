@@ -82,7 +82,9 @@ describe("flush", () => {
 
     const seen: string[] = [];
     await flush(store, async (entry) => {
-      seen.push(entry.application.company_name);
+      if ("application" in entry) {
+        seen.push(entry.application.company_name);
+      }
     });
 
     expect(seen).toEqual(["Older", "Newer"]);

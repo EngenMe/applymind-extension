@@ -1,5 +1,7 @@
 import { defineBackground } from "wxt/utils/define-background";
 import {
+  checkDuplicate,
+  completeApplication,
   createApplication,
   listCVs,
   matchCV,
@@ -9,9 +11,11 @@ import {
 import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
 import { getConfig, isConfigured } from "@/lib/config";
 import { decodeFile } from "@/lib/files";
-import type { Message, Reply, SaveResult } from "@/lib/messaging";
-import { enqueue, clearFailed, flush, summary, type QueueEntry } from "@/lib/queue/queue";
+import type { CompleteResult, Message, Reply, SaveResult, TrackingStartResult } from "@/lib/messaging";
+import { enqueue, enqueueComplete, clearFailed, flush, summary, type QueueEntry } from "@/lib/queue/queue";
 import { queueStore } from "@/lib/queue/storage";
+import { addTracking, pruneTracking, removeTracking } from "@/lib/tracking/session";
+import { claimTrackingForTab, trackingStore } from "@/lib/tracking/storage";
 
 /**
  * The background worker owns every network call. Two reasons, both load
@@ -19,6 +23,10 @@ import { queueStore } from "@/lib/queue/storage";
  * made from the extension origin with host permissions are not subject to the
  * page's CORS rules — so the Go API's CORSAllowedOrigins does not need to list
  * LinkedIn.com for the extension to work.
+ *
+ * It owns the cross-domain tracking record for a different reason: it is the
+ * only side that knows which tab a message came from, and it outlives the
+ * navigation that takes the content script away.
  */
 
 const RETRY_ALARM = "applymind-retry-queue";
@@ -33,12 +41,12 @@ export default defineBackground(() => {
   // backstop for the cases where it does not.
   self.addEventListener("online", () => void drainQueue());
 
-  chrome.runtime.onMessage.addListener((message: Message, _sender, sendResponse) => {
-    handle(message)
-      .then((data) => sendResponse({ ok: true, data } satisfies Reply<unknown>))
-      .catch((error: unknown) =>
-        sendResponse({ ok: false, error: serialiseError(error) } satisfies Reply<never>),
-      );
+  chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
+    handle(message, sender)
+        .then((data) => sendResponse({ ok: true, data } satisfies Reply<unknown>))
+        .catch((error: unknown) =>
+            sendResponse({ ok: false, error: serialiseError(error) } satisfies Reply<never>),
+        );
     // Keeps the message channel open for the async reply.
     return true;
   });
@@ -46,7 +54,9 @@ export default defineBackground(() => {
   void drainQueue();
 });
 
-async function handle(message: Message): Promise<unknown> {
+async function handle(message: Message, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  const tabId = sender.tab?.id ?? null;
+
   switch (message.type) {
     case "IS_CONFIGURED":
       return { configured: isConfigured(await getConfig()) };
@@ -58,6 +68,17 @@ async function handle(message: Message): Promise<unknown> {
       return uploadCV(decodeFile(message.file), message.cvId);
     case "SAVE_APPLICATION":
       return save(message);
+    case "CHECK_DUPLICATE":
+      return checkDuplicate(message.query);
+    case "START_EXTERNAL_TRACKING":
+      return startExternalTracking(message, tabId);
+    case "GET_TRACKING":
+      return { tracking: await claimTrackingForTab(tabId) };
+    case "CLEAR_TRACKING":
+      await forgetTracking(message.applicationId);
+      return { cleared: true };
+    case "COMPLETE_APPLICATION":
+      return complete(message);
     case "QUEUE_SUMMARY":
       return summary(queueStore);
     case "RETRY_QUEUE":
@@ -103,7 +124,95 @@ async function save(message: Extract<Message, { type: "SAVE_APPLICATION" }>): Pr
   }
 }
 
+/**
+ * Flow 2, steps 5–11. The user has clicked "Apply on company site" and the
+ * browser is about to leave: save what LinkedIn showed us as an In Progress
+ * application, then write the handoff record the external site will read.
+ *
+ * Offline, this is one of the few places the queue cannot fully rescue. The
+ * partial save is queued like any other, but without an application id there is
+ * nothing for the company's site to attach a CV to, so tracking does not carry
+ * over and the user finishes the application unwatched. The record is still
+ * created when the queue drains — as an In Progress row in the dashboard, which
+ * is exactly what happened.
+ */
+async function startExternalTracking(
+    message: Extract<Message, { type: "START_EXTERNAL_TRACKING" }>,
+    tabId: number | null,
+): Promise<TrackingStartResult> {
+  try {
+    const created = await createApplication(message.application);
+    const now = Date.now();
+    const records = pruneTracking(await trackingStore.read(), now);
+
+    await trackingStore.write(
+        addTracking(records, {
+          applicationId: created.application.id,
+          tabId,
+          company: created.application.company_name,
+          jobTitle: created.application.job_title,
+          jobUrl: created.application.job_url,
+          createdAt: now,
+        }),
+    );
+
+    return { tracked: true, applicationId: created.application.id, queued: false };
+  } catch (error) {
+    const serialised = serialiseError(error);
+    if (!isRetryable(serialised)) throw serialised;
+
+    await enqueue(queueStore, { application: message.application });
+    return { tracked: false, queued: true };
+  }
+}
+
+/** Flow 2, steps 29–38: finish the application, then forget the handoff. */
+async function complete(message: Extract<Message, { type: "COMPLETE_APPLICATION" }>): Promise<CompleteResult> {
+  try {
+    const completed = await completeApplication(message.applicationId, message.completion);
+
+    let coverLetterError: SerialisedError | undefined;
+    if (message.coverLetterFile) {
+      try {
+        await saveCoverLetterFile(message.applicationId, decodeFile(message.coverLetterFile));
+      } catch (error) {
+        coverLetterError = serialiseError(error);
+      }
+    }
+
+    await forgetTracking(message.applicationId);
+    return { queued: false, completed, coverLetterError };
+  } catch (error) {
+    const serialised = serialiseError(error);
+    if (!isRetryable(serialised)) throw serialised;
+
+    await enqueueComplete(queueStore, {
+      applicationId: message.applicationId,
+      completion: message.completion,
+      coverLetterFile: message.coverLetterFile,
+    });
+    // The handoff has done its job either way: the user pressed the button, and
+    // the completion is now the queue's problem rather than the tab's. Leaving
+    // the record would have the dot offer to complete an application that is
+    // already on its way.
+    await forgetTracking(message.applicationId);
+    return { queued: true };
+  }
+}
+
+async function forgetTracking(applicationId: string): Promise<void> {
+  await trackingStore.write(removeTracking(await trackingStore.read(), applicationId));
+}
+
 async function sendQueued(entry: QueueEntry): Promise<void> {
+  if (entry.kind === "complete") {
+    await completeApplication(entry.applicationId, entry.completion);
+    if (entry.coverLetterFile) {
+      await saveCoverLetterFile(entry.applicationId, decodeFile(entry.coverLetterFile));
+    }
+    return;
+  }
+
   const created = await createApplication(entry.application);
   if (entry.coverLetterFile) {
     await saveCoverLetterFile(created.application.id, decodeFile(entry.coverLetterFile));

@@ -1,5 +1,5 @@
 import { isRetryable, type SerialisedError } from "../api/errors";
-import type { CreateApplicationBody } from "../api/types";
+import type { CompleteApplicationBody, CreateApplicationBody } from "../api/types";
 
 /**
  * The offline queue. A save that cannot reach the backend is kept here rather
@@ -16,16 +16,39 @@ export interface QueuedFile {
   base64: string;
 }
 
-export interface QueueEntry {
+interface BaseEntry {
   id: string;
   createdAt: number;
-  application: CreateApplicationBody;
-  coverLetterFile?: QueuedFile;
   attempts: number;
   /** failed = the backend rejected it and retrying will not change that. */
   state: "pending" | "failed";
   lastError?: SerialisedError;
+  coverLetterFile?: QueuedFile;
 }
+
+/** A new application the sidebar could not send. */
+export interface CreateEntry extends BaseEntry {
+  kind: "create";
+  application: CreateApplicationBody;
+}
+
+/**
+ * A "Mark as Complete" that could not be sent — Phase 13.
+ *
+ * This is the one the queue exists for most: the external site is precisely
+ * where the user finishes an application and closes the tab immediately, so a
+ * completion lost to a dropped connection would leave the application stuck at
+ * In Progress with no obvious way back. completion.completed_at is stamped when
+ * the user pressed the button, not when the queue drains, so the follow-up is
+ * scheduled from the moment it was actually sent.
+ */
+export interface CompleteEntry extends BaseEntry {
+  kind: "complete";
+  applicationId: string;
+  completion: CompleteApplicationBody;
+}
+
+export type QueueEntry = CreateEntry | CompleteEntry;
 
 export interface QueueStore {
   read(): Promise<QueueEntry[]>;
@@ -53,17 +76,43 @@ export function summarise(entries: QueueEntry[]): QueueSummary {
 }
 
 export async function enqueue(
-  store: QueueStore,
-  input: { application: CreateApplicationBody; coverLetterFile?: QueuedFile; id?: string; now?: number },
+    store: QueueStore,
+    input: { application: CreateApplicationBody; coverLetterFile?: QueuedFile; id?: string; now?: number },
 ): Promise<QueueEntry> {
-  const entry: QueueEntry = {
+  return append(store, {
+    kind: "create",
     id: input.id ?? crypto.randomUUID(),
     createdAt: input.now ?? Date.now(),
     application: input.application,
     coverLetterFile: input.coverLetterFile,
     attempts: 0,
     state: "pending",
-  };
+  });
+}
+
+export async function enqueueComplete(
+    store: QueueStore,
+    input: {
+      applicationId: string;
+      completion: CompleteApplicationBody;
+      coverLetterFile?: QueuedFile;
+      id?: string;
+      now?: number;
+    },
+): Promise<QueueEntry> {
+  return append(store, {
+    kind: "complete",
+    id: input.id ?? crypto.randomUUID(),
+    createdAt: input.now ?? Date.now(),
+    applicationId: input.applicationId,
+    completion: input.completion,
+    coverLetterFile: input.coverLetterFile,
+    attempts: 0,
+    state: "pending",
+  });
+}
+
+async function append(store: QueueStore, entry: QueueEntry): Promise<QueueEntry> {
   const entries = await store.read();
   await store.write([...entries, entry]);
   return entry;
@@ -95,7 +144,7 @@ export interface FlushResult {
 
 /**
  * Attempts every pending entry, oldest first, so applications land in the order
- * they were made.
+ * they were made — and so a completion never overtakes the create it depends on.
  *
  * A retryable failure (offline again, 5xx) leaves the entry pending and stops
  * the run — if one request could not reach the backend the next will not
