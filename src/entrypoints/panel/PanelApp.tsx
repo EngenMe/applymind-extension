@@ -1,15 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Sidebar, { type CoverLetterDraft, type CvPrompt } from "../../components/Sidebar";
 import Toasts, { type Toast } from "../../components/Toasts";
-import { encodeFile } from "../../lib/files";
-import { readAndHash } from "../../lib/hash";
-import type { CapturedJob } from "../../lib/linkedin/extract";
-import { send } from "../../lib/messaging";
-import type { ApplicationStatus, CV, CVVersion } from "../../lib/api/types";
-import type { SerialisedError } from "../../lib/api/errors";
-import { postToContentScript, readEnvelope, type ToPanelMessage } from "../../lib/panel-messaging";
-import { summarise, type QueueSummary } from "../../lib/queue/queue";
-import { watchQueue } from "../../lib/queue/storage";
+import { encodeFile } from "@/lib/files";
+import { readAndHash } from "@/lib/hash";
+import type { CapturedJob } from "@/lib/linkedin/extract";
+import { send } from "@/lib/messaging";
+import type { ApplicationStatus, CV, CVVersion } from "@/lib/api/types";
+import type { SerialisedError } from "@/lib/api/errors";
+import { postToContentScript, readEnvelope, type ToPanelMessage } from "@/lib/panel-messaging";
+import { summarise, type QueueSummary } from "@/lib/queue/queue";
+import { watchQueue } from "@/lib/queue/storage";
 
 /**
  * The panel is everything the sidebar does — capturing a CV match, saving

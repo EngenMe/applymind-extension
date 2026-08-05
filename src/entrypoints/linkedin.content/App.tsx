@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Dot from "./Dot";
-import { captureJob } from "../../lib/linkedin/extract";
-import { attachWatchers, contextFor } from "../../lib/linkedin/watchers";
-import { matchedPhrase } from "../../lib/coverletter/keywords";
-import { send } from "../../lib/messaging";
-import { postToPanel, readEnvelope, type FromPanelMessage, type ToPanelMessage } from "../../lib/panel-messaging";
-import { summarise, type QueueSummary } from "../../lib/queue/queue";
-import { watchQueue } from "../../lib/queue/storage";
+import { captureJob } from "@/lib/linkedin/extract";
+import { attachWatchers, contextFor } from "@/lib/linkedin/watchers";
+import { matchedPhrase } from "@/lib/coverletter/keywords";
+import { send } from "@/lib/messaging";
+import { postToPanel, readEnvelope, type FromPanelMessage, type ToPanelMessage } from "@/lib/panel-messaging";
+import { summarise, type QueueSummary } from "@/lib/queue/queue";
+import { watchQueue } from "@/lib/queue/storage";
 
 /**
  * Tracking is remembered per tab and resets on the next visit, which
