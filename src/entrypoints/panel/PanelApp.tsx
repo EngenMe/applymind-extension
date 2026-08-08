@@ -461,17 +461,6 @@ export default function PanelApp() {
             // The user is told plainly rather than being shown "Saved" for something
             // that was not created.
             const existingId = confirmedDuplicateId.current;
-            // Routed through the background worker rather than console.log: this code
-            // runs inside the panel iframe, whose console is a separate context that
-            // is awkward to reach. CHECK_DUPLICATE is harmless and its arguments show
-            // up in the worker's own log, which is the console that is actually open.
-            void send({
-                type: "CHECK_DUPLICATE",
-                query: {
-                    company: `DIAG confirmed=${input.confirmedDuplicate} existingId=${existingId ?? "null"} cv=${selectedVersionId ?? "null"}`,
-                },
-            }).catch(() => {});
-
             if (input.confirmedDuplicate && existingId) {
                 const existing = duplicate?.matches.find((application) => application.id === existingId) ?? null;
 
@@ -595,6 +584,9 @@ export default function PanelApp() {
                 onCoverLetterChange={setCoverLetter}
                 onRetrySync={async () => {
                     setSync(await send({ type: "RETRY_QUEUE" }));
+                }}
+                onDismissFailed={async () => {
+                    setSync(await send({ type: "CLEAR_FAILED" }));
                 }}
                 onSave={save}
             />

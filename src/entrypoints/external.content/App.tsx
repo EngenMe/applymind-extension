@@ -108,8 +108,6 @@ export default function App({ tracking }: { tracking: TrackingRecord }) {
     // user notices a CV field or clicks the dot themselves, which on an
     // unfamiliar ATS page is easy to miss entirely.
     useEffect(() => {
-        // eslint-disable-next-line no-console
-        console.log("applymind: external site mounted, auto-opening panel for", tracking);
         openPanel();
         // Intentionally once per mount: `tracking` is fixed for the lifetime of
         // this component instance — a different tracking record means a fresh

@@ -168,8 +168,6 @@ async function startExternalTracking(
         }),
     );
 
-    // eslint-disable-next-line no-console
-    console.log("applymind: START_EXTERNAL_TRACKING saved", created.application.id);
     return { tracked: true, applicationId: created.application.id, queued: false };
   } catch (error) {
     const serialised = serialiseError(error);
@@ -184,16 +182,12 @@ async function startExternalTracking(
     // needed to branch on a specific rejection before, so rather than depend on
     // one field of SerialisedError being populated, either signal is enough.
     const rejection = serialised as { code?: string; status?: number };
-    // eslint-disable-next-line no-console
-    console.log("applymind: START_EXTERNAL_TRACKING rejected", serialised);
     if (rejection.code === "job_url_already_saved" || rejection.status === 409) {
       try {
         const existing = await findApplicationByJobURL({
           jobUrl: message.application.job_url,
           company: message.application.company_name,
         });
-        // eslint-disable-next-line no-console
-        console.log("applymind: 409 recovery — existing application lookup", existing);
         if (existing) {
           const now = Date.now();
           const records = pruneTracking(await trackingStore.read(), now);
@@ -233,16 +227,7 @@ async function startExternalTracking(
  * everything else is an ordinary edit.
  */
 async function update(message: Extract<Message, { type: "UPDATE_APPLICATION" }>): Promise<UpdateResult> {
-  console.log("applymind: UPDATE_APPLICATION received", message.applicationId, message.application);
-
-  let application;
-  try {
-    application = await updateApplication(message.applicationId, message.application);
-    console.log("applymind: PUT succeeded", application?.cv_version_id);
-  } catch (error) {
-    console.error("applymind: PUT failed", error);
-    throw error;
-  }
+  const application = await updateApplication(message.applicationId, message.application);
 
   let coverLetterError: SerialisedError | undefined;
   try {

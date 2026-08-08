@@ -50,15 +50,10 @@ export default defineContentScript({
     runAt: "document_idle",
 
     async main(ctx) {
-        // eslint-disable-next-line no-console
-        console.log("applymind: external.content script loaded on", window.location.href);
-
         // Ad frames and embedded widgets are not where anybody applies for a job.
         if (window.top !== window.self) return;
 
         const tracking = await waitForTracking();
-        // eslint-disable-next-line no-console
-        console.log("applymind: external.content tracking lookup result", tracking);
         if (!tracking) return;
 
         const ui = await createShadowRootUi(ctx, {

@@ -82,6 +82,8 @@ interface SidebarProps {
   onResolvePrompt: (choice: PromptChoice) => void | Promise<void>;
   onCoverLetterChange: (draft: CoverLetterDraft) => void;
   onRetrySync: () => Promise<void>;
+  /** Drops the entries the backend rejected for good. Nothing else can clear them. */
+  onDismissFailed: () => Promise<void>;
   onSave: (input: SaveInput) => Promise<void>;
 }
 
@@ -370,15 +372,31 @@ export default function Sidebar(props: SidebarProps) {
             {sync.pending > 0 && ` · ${sync.pending} waiting`}
             {sync.failed > 0 && ` · ${sync.failed} need attention`}
           </span>
-            {sync.state !== "synced" && (
-                <button
-                    type="button"
-                    onClick={() => void props.onRetrySync()}
-                    className="cursor-pointer underline underline-offset-2 hover:text-stamp"
-                >
-                  Retry now
-                </button>
-            )}
+            <span className="flex gap-2">
+            {/* Retry only ever helps a pending entry — a failed one was rejected
+                by the backend and would be rejected identically next time. */}
+              {sync.pending > 0 && (
+                  <button
+                      type="button"
+                      onClick={() => void props.onRetrySync()}
+                      className="cursor-pointer underline underline-offset-2 hover:text-stamp"
+                  >
+                    Retry now
+                  </button>
+              )}
+              {/* Without this a permanently rejected save leaves a red badge with
+                no way out: retrying cannot fix it, and nothing else clears it.
+                Dismissing is the only honest action left, so it has to exist. */}
+              {sync.failed > 0 && (
+                  <button
+                      type="button"
+                      onClick={() => void props.onDismissFailed()}
+                      className="cursor-pointer underline underline-offset-2 hover:text-fault"
+                  >
+                    Dismiss {sync.failed === 1 ? "it" : "them"}
+                  </button>
+              )}
+          </span>
           </div>
 
           {saveError && <p className="mt-2 text-[12px] text-fault">{saveError}</p>}
