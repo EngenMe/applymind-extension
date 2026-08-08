@@ -4,15 +4,9 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes.">
-      <change afterPath="$PROJECT_DIR$/src/lib/api/client.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/guest/data.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/guest/index.ts" afterDir="false" />
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection.">
+      <change afterPath="$PROJECT_DIR$/PRIVACY.md" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/Sidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/messaging.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/messaging.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -88,7 +82,7 @@
       <workItem from="1785922317214" duration="7639000" />
       <workItem from="1785935942987" duration="10581000" />
       <workItem from="1786197569168" duration="34000" />
-      <workItem from="1786206935507" duration="12169000" />
+      <workItem from="1786206935507" duration="13748000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -226,7 +220,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786217366875</updated>
     </task>
-    <option name="localTasksCounter" value="18" />
+    <task id="LOCAL-00018" summary="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection.">
+      <option name="closed" value="true" />
+      <created>1786221234974</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1786221234974</updated>
+    </task>
+    <option name="localTasksCounter" value="19" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -252,6 +254,7 @@
     <MESSAGE value="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior." />
     <MESSAGE value="Handle &quot;already completed&quot; errors by updating existing applications&#10;&#10;- Add logic to update application records with new CV and cover letter information when re-applying to completed jobs.&#10;- Show contextual success messages for updates or fallback error handling.&#10;- Ensure no user input is silently discarded during re-application attempts." />
     <MESSAGE value="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes." />
-    <option name="LAST_COMMIT_MESSAGE" value="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes." />
+    <MESSAGE value="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection." />
+    <option name="LAST_COMMIT_MESSAGE" value="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection." />
   </component>
 </project>
