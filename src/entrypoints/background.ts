@@ -7,12 +7,21 @@ import {
   listCVs,
   matchCV,
   saveCoverLetterFile,
+  saveCoverLetterText,
+  updateApplication,
   uploadCV,
 } from "@/lib/api/backend";
 import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
 import { getConfig, isConfigured } from "@/lib/config";
 import { decodeFile } from "@/lib/files";
-import type { CompleteResult, Message, Reply, SaveResult, TrackingStartResult } from "@/lib/messaging";
+import type {
+  CompleteResult,
+  Message,
+  Reply,
+  SaveResult,
+  TrackingStartResult,
+  UpdateResult,
+} from "@/lib/messaging";
 import { enqueue, enqueueComplete, clearFailed, flush, summary, type QueueEntry } from "@/lib/queue/queue";
 import { queueStore } from "@/lib/queue/storage";
 import { addTracking, pruneTracking, removeTracking } from "@/lib/tracking/session";
@@ -71,6 +80,8 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
       return save(message);
     case "CHECK_DUPLICATE":
       return checkDuplicate(message.query);
+    case "UPDATE_APPLICATION":
+      return update(message);
     case "START_EXTERNAL_TRACKING":
       return startExternalTracking(message, tabId);
     case "GET_TRACKING":
@@ -196,7 +207,7 @@ async function startExternalTracking(
                 createdAt: now,
               }),
           );
-          return { tracked: true, applicationId: existing.id, queued: false };
+          return { tracked: true, applicationId: existing.id, queued: false, alreadyExisted: true };
         }
       } catch {
         // The lookup is a recovery path, not a guarantee. Falling through
@@ -209,6 +220,43 @@ async function startExternalTracking(
     await enqueue(queueStore, { application: message.application });
     return { tracked: false, queued: true };
   }
+}
+
+/**
+ * "Save it anyway" on a job already on record.
+ *
+ * unique(site_id, job_url) means there can only ever be one row for a posting,
+ * which is the constraint that makes this product work — so applying again
+ * updates that row with whatever was just captured instead of creating a
+ * second. The cover letter replaces the previous one (cover_letters is unique
+ * per application), so this is genuinely destructive of the old attachment;
+ * everything else is an ordinary edit.
+ */
+async function update(message: Extract<Message, { type: "UPDATE_APPLICATION" }>): Promise<UpdateResult> {
+  console.log("applymind: UPDATE_APPLICATION received", message.applicationId, message.application);
+
+  let application;
+  try {
+    application = await updateApplication(message.applicationId, message.application);
+    console.log("applymind: PUT succeeded", application?.cv_version_id);
+  } catch (error) {
+    console.error("applymind: PUT failed", error);
+    throw error;
+  }
+
+  let coverLetterError: SerialisedError | undefined;
+  try {
+    if (message.coverLetterFile) {
+      await saveCoverLetterFile(message.applicationId, decodeFile(message.coverLetterFile));
+    } else if (message.coverLetterText && message.coverLetterText.trim() !== "") {
+      await saveCoverLetterText(message.applicationId, message.coverLetterText);
+    }
+  } catch (error) {
+    // The application update already landed; only the attachment failed.
+    coverLetterError = serialiseError(error);
+  }
+
+  return { application, coverLetterError };
 }
 
 /** Flow 2, steps 29–38: finish the application, then forget the handoff. */

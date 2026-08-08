@@ -167,6 +167,20 @@ export async function findApplicationByJobURL(query: {
   return applications.find((application) => application.job_url === query.jobUrl) ?? null;
 }
 
+/** PUT /applications/{id} — captured job data and CV version. Never moves status. */
+export function updateApplication(
+    applicationId: string,
+    body: {
+      company_name: string;
+      job_title: string;
+      job_description: string;
+      job_url: string;
+      cv_version_id?: string | null;
+    },
+): Promise<Application> {
+  return request<Application>(`/applications/${applicationId}`, { method: "PUT", body });
+}
+
 /** POST /applications/{id}/coverletter with a JSON body — kind = text. */
 export function saveCoverLetterText(applicationId: string, bodyText: string): Promise<unknown> {
   return request(`/applications/${applicationId}/coverletter`, {

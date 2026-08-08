@@ -500,7 +500,7 @@ function Duplicate({
               onClick={onConfirm}
               className="flex-1 cursor-pointer rounded-sm bg-ink px-2 py-1.5 font-ledger text-[11px] font-semibold text-paper disabled:opacity-40 focus-visible:ring-2 focus-visible:ring-stamp focus-visible:outline-none"
           >
-            {saving ? "Saving…" : "Save it anyway"}
+            {saving ? "Working…" : "Continue anyway"}
           </button>
           <button
               type="button"
