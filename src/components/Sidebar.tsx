@@ -113,14 +113,59 @@ export default function Sidebar(props: SidebarProps) {
 
   const ready = job.companyName.trim() !== "" && job.jobTitle.trim() !== "" && job.jobUrl.trim() !== "";
 
+  /**
+   * Everything that can arrive here is a failure the user has to read.
+   *
+   * The background worker sends errors across the message boundary as plain
+   * objects (lib/api/errors.ts's SerialisedError), not Error instances, so a
+   * bare `.message` is not guaranteed to be useful. In particular an error that
+   * has been serialised twice arrives with the literal text "[object Object]"
+   * in its message field — a string, so every naive check passes it straight
+   * through to the screen. It is treated as absent here, because it tells the
+   * user nothing at all.
+   */
+  const USELESS_MESSAGES = ["[object object]", "undefined", "null", "{}", ""];
+
+  const usable = (value: unknown): value is string =>
+      typeof value === "string" && !USELESS_MESSAGES.includes(value.trim().toLowerCase());
+
+  const describeError = (error: unknown): string => {
+    if (usable(error)) return error;
+    if (error instanceof Error && usable(error.message)) return error.message;
+
+    if (error && typeof error === "object") {
+      const shaped = error as {
+        message?: unknown;
+        error?: { message?: unknown; code?: unknown };
+        code?: unknown;
+      };
+
+      if (usable(shaped.message)) return shaped.message;
+      // The backend's own envelope, if one ever reaches this far unwrapped.
+      if (usable(shaped.error?.message)) return shaped.error.message;
+      // A code is not prose, but "already_completed" beats "[object Object]".
+      if (usable(shaped.code)) return shaped.code.replace(/_/g, " ");
+    }
+
+    // The fallback the completion path actually reaches. Nothing upstream
+    // survived, and this is the failure that gets here in practice: the
+    // application is already on record and already finished.
+    return completing
+        ? "This application is already saved and marked complete."
+        : "The save did not go through.";
+  };
+
   const save = async (confirmedDuplicate = false) => {
     setSaving(true);
     setSaveError(null);
     try {
       await props.onSave({ status, note, job, confirmedDuplicate });
     } catch (error) {
-      const message = (error as { message?: string })?.message ?? "The save did not go through.";
-      setSaveError(message);
+      // Logged as well as shown: the rendered line is for the user, this is for
+      // working out why when the message alone is not enough.
+      // eslint-disable-next-line no-console
+      console.error("applymind: save/complete failed", error);
+      setSaveError(describeError(error));
     } finally {
       setSaving(false);
     }

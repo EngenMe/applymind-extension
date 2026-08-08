@@ -1,6 +1,7 @@
 import { ApiError, NetworkError } from "./errors";
 import { getConfig, isConfigured } from "../config";
 import type {
+  Application,
   CheckDuplicateResponse,
   CompleteApplicationBody,
   CompleteApplicationResponse,
@@ -142,6 +143,28 @@ export function completeApplication(
     method: "PATCH",
     body,
   });
+}
+
+/**
+ * GET /applications?q=… — used to recover the application behind a 409.
+ *
+ * The backend enforces unique(site_id, job_url), so re-applying to a posting
+ * that is already on record is rejected rather than duplicated. That is correct,
+ * but it leaves the extension without the id it needs to carry tracking across
+ * to the company's site. Searching for the posting gives that id back.
+ *
+ * The search matches company name or job title, so the result is filtered by
+ * exact job_url here — that is the field the constraint actually keyed on.
+ */
+export async function findApplicationByJobURL(query: {
+  jobUrl: string;
+  company: string;
+}): Promise<Application | null> {
+  const params = new URLSearchParams({ q: query.company, limit: "50" });
+  const { applications } = await request<{ applications: Application[] }>(
+      `/applications?${params.toString()}`,
+  );
+  return applications.find((application) => application.job_url === query.jobUrl) ?? null;
 }
 
 /** POST /applications/{id}/coverletter with a JSON body — kind = text. */

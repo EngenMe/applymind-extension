@@ -17,6 +17,32 @@ import "../../app.css";
  *
  * LinkedIn is excluded so this and the LinkedIn script never both mount.
  */
+
+/**
+ * Polls the background worker for a handoff record rather than checking once.
+ *
+ * The click that gets here is a plain `<a target="_blank">`, so the browser
+ * opens this tab the instant it's clicked — entirely outside our JavaScript.
+ * The LinkedIn tab's partial save is a network round trip (POST /applications)
+ * that has not necessarily finished by the time this page has loaded, especially
+ * on a fast static ATS page. A single GET_TRACKING call right away would very
+ * often run before chrome.storage.local has anything in it. Polling for a few
+ * seconds gives that save time to land.
+ */
+async function waitForTracking(attempts = 20, delayMs = 300) {
+    for (let attempt = 0; attempt < attempts; attempt++) {
+        try {
+            const { tracking } = await send({ type: "GET_TRACKING" });
+            if (tracking) return tracking;
+        } catch {
+            // The worker was asleep or the extension is reloading — try again
+            // rather than giving up on the first hiccup.
+        }
+        await new Promise((resolve) => setTimeout(resolve, delayMs));
+    }
+    return null;
+}
+
 export default defineContentScript({
     matches: ["<all_urls>"],
     excludeMatches: ["https://www.linkedin.com/*", "https://linkedin.com/*"],
@@ -24,17 +50,15 @@ export default defineContentScript({
     runAt: "document_idle",
 
     async main(ctx) {
+        // eslint-disable-next-line no-console
+        console.log("applymind: external.content script loaded on", window.location.href);
+
         // Ad frames and embedded widgets are not where anybody applies for a job.
         if (window.top !== window.self) return;
 
-        let tracking;
-        try {
-            ({ tracking } = await send({ type: "GET_TRACKING" }));
-        } catch {
-            // The worker was asleep or the extension is reloading: no tracking to
-            // resume, and this page is none of our business.
-            return;
-        }
+        const tracking = await waitForTracking();
+        // eslint-disable-next-line no-console
+        console.log("applymind: external.content tracking lookup result", tracking);
         if (!tracking) return;
 
         const ui = await createShadowRootUi(ctx, {

@@ -260,17 +260,61 @@ export default function PanelApp() {
   /** Flow 2, steps 28–39: the external form is submitted, finish the record. */
   const finish = useCallback(
       async (input: SaveInput, id: string) => {
-        const result = await send({
-          type: "COMPLETE_APPLICATION",
-          applicationId: id,
-          completion: {
-            cv_version_id: selectedVersionId,
-            cover_letter_text: coverLetterText,
-            note: input.note.trim() === "" ? null : input.note,
-            completed_at: new Date().toISOString(),
-          },
-          coverLetterFile: coverLetterFile ? await encodeFile(coverLetterFile) : undefined,
-        });
+        // Encoded up front rather than inline in the message below, and with its
+        // own failure handling.
+        //
+        // A File handle only stays readable while the page that produced it is
+        // alive. On the duplicate path the panel is opened a second time with
+        // fresh: false, which deliberately preserves whatever was already
+        // captured — so the File can be a stale handle from the previous page,
+        // and reading it rejects. Inline in the argument list that rejection
+        // happened before send() was ever called, taking down the whole
+        // completion with a DOMException that is not an Error and stringifies to
+        // "[object Object]". The application matters more than the attachment:
+        // if the bytes cannot be read, complete without them and say so.
+        let encodedCoverLetter;
+        let coverLetterReadError: string | null = null;
+        if (coverLetterFile) {
+          try {
+            encodedCoverLetter = await encodeFile(coverLetterFile);
+          } catch {
+            coverLetterReadError = coverLetterFile.name;
+          }
+        }
+
+        let result;
+        try {
+          result = await send({
+            type: "COMPLETE_APPLICATION",
+            applicationId: id,
+            completion: {
+              cv_version_id: selectedVersionId,
+              cover_letter_text: coverLetterText,
+              note: input.note.trim() === "" ? null : input.note,
+              completed_at: new Date().toISOString(),
+            },
+            coverLetterFile: encodedCoverLetter,
+          });
+        } catch (error) {
+          // Already complete is not a failure. It happens for entirely ordinary
+          // reasons — a tab left open and pressed twice, a job opened again a
+          // week later — and the application is in exactly the state the user
+          // wants it in. Saying so and closing is the honest response; a red
+          // error asking them to fix something is not.
+          if ((error as { code?: string })?.code === "already_completed") {
+            if (PARENT_ORIGIN) {
+              postToContentScript({ type: "COMPLETED", applicationId: id, queued: false }, PARENT_ORIGIN);
+            }
+            toast("stamp", "Already marked complete.");
+            close();
+            return;
+          }
+          throw error;
+        }
+
+        if (coverLetterReadError) {
+          toast("fault", `${coverLetterReadError} could not be read, so it was not attached. Everything else was saved.`);
+        }
 
         void refreshSync();
 

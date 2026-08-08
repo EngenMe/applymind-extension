@@ -3,6 +3,7 @@ import {
   checkDuplicate,
   completeApplication,
   createApplication,
+  findApplicationByJobURL,
   listCVs,
   matchCV,
   saveCoverLetterFile,
@@ -156,9 +157,53 @@ async function startExternalTracking(
         }),
     );
 
+    // eslint-disable-next-line no-console
+    console.log("applymind: START_EXTERNAL_TRACKING saved", created.application.id);
     return { tracked: true, applicationId: created.application.id, queued: false };
   } catch (error) {
     const serialised = serialiseError(error);
+
+    // The posting is already on record: unique(site_id, job_url) rejected the
+    // insert. That is the backend working as designed — this is the second time
+    // the user has opened this job — but it is not a reason to stop tracking.
+    // The application they want to finish already exists, so find it and carry
+    // on with it, which is exactly what the user means by clicking apply again.
+    //
+    // Matched on both the error code and the bare status: this module has never
+    // needed to branch on a specific rejection before, so rather than depend on
+    // one field of SerialisedError being populated, either signal is enough.
+    const rejection = serialised as { code?: string; status?: number };
+    // eslint-disable-next-line no-console
+    console.log("applymind: START_EXTERNAL_TRACKING rejected", serialised);
+    if (rejection.code === "job_url_already_saved" || rejection.status === 409) {
+      try {
+        const existing = await findApplicationByJobURL({
+          jobUrl: message.application.job_url,
+          company: message.application.company_name,
+        });
+        // eslint-disable-next-line no-console
+        console.log("applymind: 409 recovery — existing application lookup", existing);
+        if (existing) {
+          const now = Date.now();
+          const records = pruneTracking(await trackingStore.read(), now);
+          await trackingStore.write(
+              addTracking(records, {
+                applicationId: existing.id,
+                tabId,
+                company: existing.company_name,
+                jobTitle: existing.job_title,
+                jobUrl: existing.job_url,
+                createdAt: now,
+              }),
+          );
+          return { tracked: true, applicationId: existing.id, queued: false };
+        }
+      } catch {
+        // The lookup is a recovery path, not a guarantee. Falling through
+        // reports the original rejection rather than inventing a new one.
+      }
+    }
+
     if (!isRetryable(serialised)) throw serialised;
 
     await enqueue(queueStore, { application: message.application });
