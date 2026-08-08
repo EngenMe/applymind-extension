@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Refine duplicate handling in Sidebar and update messaging types&#10;&#10;- Update duplicate messaging and confirmation flows in `Sidebar`.&#10;- Adjust text labels to improve clarity (&quot;Working…&quot; and &quot;Continue anyway&quot;).&#10;- Add new `UPDATE_APPLICATION` messaging type for updating existing jobs on duplicate detection.&#10;- Include `alreadyExisted` flag and `UpdateResult` type to clarify application state updates.">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/Sidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/external.content/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/external.content/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/external.content/index.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/external.content/index.tsx" afterDir="false" />
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior.">
       <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
@@ -74,7 +69,7 @@
       <workItem from="1785922317214" duration="7639000" />
       <workItem from="1785935942987" duration="10581000" />
       <workItem from="1786197569168" duration="34000" />
-      <workItem from="1786206935507" duration="8718000" />
+      <workItem from="1786206935507" duration="9124000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -188,7 +183,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786216079331</updated>
     </task>
-    <option name="localTasksCounter" value="15" />
+    <task id="LOCAL-00015" summary="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior.">
+      <option name="closed" value="true" />
+      <created>1786216923232</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1786216923232</updated>
+    </task>
+    <option name="localTasksCounter" value="16" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -211,6 +214,7 @@
     <MESSAGE value="Remove Dot component and update Sidebar props for duplicate handling&#10;&#10;- Delete the `Dot` component from the LinkedIn content entry point.&#10;- Adjust `Sidebar` component properties to support duplicate application warnings.&#10;- Add handling for detected duplicates, including confirmation and cancellation flows.&#10;- Simplify save input structure and enhance synchronization utilities." />
     <MESSAGE value="Handle duplicate applications and improve error handling&#10;&#10;- Introduce `describeError` utility for consistent and user-friendly error messaging in `Sidebar`.&#10;- Add logic to recover existing applications on duplicate job URL conflicts.&#10;- Enhance background worker to handle partial saves and recover tracking for duplicate entries.&#10;- Refactor error serialization logic to ensure clarity across message boundaries." />
     <MESSAGE value="Refine duplicate handling in Sidebar and update messaging types&#10;&#10;- Update duplicate messaging and confirmation flows in `Sidebar`.&#10;- Adjust text labels to improve clarity (&quot;Working…&quot; and &quot;Continue anyway&quot;).&#10;- Add new `UPDATE_APPLICATION` messaging type for updating existing jobs on duplicate detection.&#10;- Include `alreadyExisted` flag and `UpdateResult` type to clarify application state updates." />
-    <option name="LAST_COMMIT_MESSAGE" value="Refine duplicate handling in Sidebar and update messaging types&#10;&#10;- Update duplicate messaging and confirmation flows in `Sidebar`.&#10;- Adjust text labels to improve clarity (&quot;Working…&quot; and &quot;Continue anyway&quot;).&#10;- Add new `UPDATE_APPLICATION` messaging type for updating existing jobs on duplicate detection.&#10;- Include `alreadyExisted` flag and `UpdateResult` type to clarify application state updates." />
+    <MESSAGE value="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior." />
+    <option name="LAST_COMMIT_MESSAGE" value="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior." />
   </component>
 </project>

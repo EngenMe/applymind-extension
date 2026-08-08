@@ -342,14 +342,39 @@ export default function PanelApp() {
             } catch (error) {
                 // Already complete is not a failure. It happens for entirely ordinary
                 // reasons — a tab left open and pressed twice, a job opened again a
-                // week later — and the application is in exactly the state the user
-                // wants it in. Saying so and closing is the honest response; a red
-                // error asking them to fix something is not.
+                // week later.
+                //
+                // But it must not silently discard what the user captured this time
+                // round. Completion only moves the status; if the status has already
+                // moved, the CV and cover letter still need somewhere to go, and that
+                // is an ordinary update to the record that already exists. Without
+                // this, re-applying to a job with a different CV appeared to work and
+                // changed nothing.
                 if ((error as { code?: string })?.code === "already_completed") {
+                    try {
+                        await send({
+                            type: "UPDATE_APPLICATION",
+                            applicationId: id,
+                            application: {
+                                company_name: input.job.companyName,
+                                job_title: input.job.jobTitle,
+                                job_description: input.job.jobDescription,
+                                job_url: input.job.jobUrl,
+                                cv_version_id: selectedVersionId,
+                            },
+                            coverLetterText,
+                            coverLetterFile: encodedCoverLetter,
+                        });
+                        toast("stamp", "Already complete — updated with what you sent this time.");
+                    } catch {
+                        // The update is the salvage path, not the point. If it fails too,
+                        // the original answer still stands: the application is complete.
+                        toast("stamp", "Already marked complete.");
+                    }
+
                     if (PARENT_ORIGIN) {
                         postToContentScript({ type: "COMPLETED", applicationId: id, queued: false }, PARENT_ORIGIN);
                     }
-                    toast("stamp", "Already marked complete.");
                     close();
                     return;
                 }
