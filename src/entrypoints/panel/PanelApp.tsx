@@ -55,6 +55,17 @@ export default function PanelApp() {
     const [cvBusy, setCvBusy] = useState(false);
     const [cvPrompt, setCvPrompt] = useState<CvPrompt | null>(null);
     const [duplicate, setDuplicate] = useState<DuplicateNotice | null>(null);
+    const [demo, setDemo] = useState(false);
+
+    useEffect(() => {
+        void (async () => {
+            try {
+                setDemo((await send({ type: "IS_CONFIGURED" })).guest);
+            } catch {
+                // Not knowing is not worth showing anything about.
+            }
+        })();
+    }, []);
 
     const [coverLetter, setCoverLetter] = useState<CoverLetterDraft>({
         mode: "text",
@@ -585,6 +596,7 @@ export default function PanelApp() {
                 coverLetter={coverLetter}
                 sync={sync}
                 mode={mode}
+                demo={demo}
                 duplicate={duplicate}
                 onDismissDuplicate={() => setDuplicate(null)}
                 onClose={close}

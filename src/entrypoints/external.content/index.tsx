@@ -43,6 +43,26 @@ async function waitForTracking(attempts = 20, delayMs = 300) {
     return null;
 }
 
+/**
+ * Hosts that are never a job application, however the tab was opened.
+ *
+ * ApplyMind's own pages are here because the demo banner links to the login
+ * page in a new tab — which, without this, looks exactly like the redirect to a
+ * company's site and gets claimed by the waiting handoff record. The dot then
+ * follows the user onto their own dashboard, which is both wrong and slightly
+ * absurd.
+ */
+const NEVER_TRACKED = [
+    "applymind.faroukhasnaoui.tech",
+    "api.applymind.faroukhasnaoui.tech",
+    "localhost",
+] as const;
+
+const isNeverTracked = (hostname: string): boolean => {
+    const host = hostname.replace(/^www\./, "").toLowerCase();
+    return NEVER_TRACKED.some((blocked) => host === blocked || host.endsWith(`.${blocked}`));
+};
+
 export default defineContentScript({
     matches: ["<all_urls>"],
     excludeMatches: ["https://www.linkedin.com/*", "https://linkedin.com/*"],
@@ -52,6 +72,11 @@ export default defineContentScript({
     async main(ctx) {
         // Ad frames and embedded widgets are not where anybody applies for a job.
         if (window.top !== window.self) return;
+
+        // Checked before the tracking lookup, so our own pages never even claim the
+        // handoff record — claiming it would rebind it to this tab and strand the
+        // application the user is actually in the middle of.
+        if (isNeverTracked(window.location.hostname)) return;
 
         const tracking = await waitForTracking();
         if (!tracking) return;

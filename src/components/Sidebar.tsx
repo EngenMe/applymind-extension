@@ -73,6 +73,8 @@ interface SidebarProps {
   sync: QueueSummary;
   /** create = Flow 1's save. complete = Flow 2's "Mark as complete". */
   mode?: PanelMode;
+  /** True when no API key is configured, so nothing here leaves the browser. */
+  demo?: boolean;
   duplicate: DuplicateNotice | null;
   onDismissDuplicate: () => void;
   onClose: () => void;
@@ -92,6 +94,13 @@ const SYNC_COPY = {
   pending: { label: "Pending", tone: "text-pending" },
   failed: { label: "Failed", tone: "text-fault" },
 } as const;
+
+/**
+ * Where the demo banner sends someone to sign in. One constant rather than
+ * inline, because it will move when the dashboard gets a real auth page — and
+ * when it does, this is the only line that changes.
+ */
+const LOGIN_URL = "https://applymind.faroukhasnaoui.tech/login";
 
 const formatDate = (iso: string | null): string =>
     iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -199,6 +208,22 @@ export default function Sidebar(props: SidebarProps) {
         </header>
 
         <div className="flex-1 overflow-y-auto">
+          {props.demo && (
+              <p className="border-b border-rule bg-[#fbf3e4] px-4 py-2 font-ledger text-[11px] leading-relaxed text-ink">
+                <strong>Demo mode.</strong> Everything you do here is saved in this browser only — no
+                account, no server, nothing sent anywhere.{" "}
+                <a
+                    href={LOGIN_URL}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline underline-offset-2 hover:text-stamp"
+                >
+                  Log in
+                </a>{" "}
+                to save your applications to your own account.
+              </p>
+          )}
+
           {completing && (
               <p className="border-b border-rule bg-stamp-soft px-4 py-2 font-ledger text-[11px] leading-relaxed text-ink">
                 Started on LinkedIn, carried over to {job.siteName}. Mark it complete once you have submitted the

@@ -4,13 +4,14 @@ import {
   completeApplication,
   createApplication,
   findApplicationByJobURL,
+  isGuest,
   listCVs,
   matchCV,
   saveCoverLetterFile,
   saveCoverLetterText,
   updateApplication,
   uploadCV,
-} from "@/lib/api/backend";
+} from "@/lib/api/client";
 import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
 import { getConfig, isConfigured } from "@/lib/config";
 import { decodeFile } from "@/lib/files";
@@ -68,8 +69,10 @@ async function handle(message: Message, sender: chrome.runtime.MessageSender): P
   const tabId = sender.tab?.id ?? null;
 
   switch (message.type) {
-    case "IS_CONFIGURED":
-      return { configured: isConfigured(await getConfig()) };
+    case "IS_CONFIGURED": {
+      const guest = await isGuest();
+      return { configured: !guest, guest };
+    }
     case "MATCH_CV":
       return matchCV(message.query);
     case "LIST_CVS":
@@ -298,6 +301,10 @@ async function sendQueued(entry: QueueEntry): Promise<void> {
 }
 
 async function drainQueue(): Promise<void> {
+  // Guest mode never queues: its calls are local and cannot fail from being
+  // offline. Draining would also mean replaying saves against a backend that
+  // is not there.
+  if (await isGuest()) return;
   const config = await getConfig();
   if (!isConfigured(config)) return;
   try {

@@ -120,7 +120,7 @@ export interface ResponseMap {
   QUEUE_SUMMARY: QueueSummary;
   RETRY_QUEUE: QueueSummary;
   CLEAR_FAILED: QueueSummary;
-  IS_CONFIGURED: { configured: boolean };
+  IS_CONFIGURED: { configured: boolean; guest: boolean };
 }
 
 /** Background replies are always wrapped, so a rejection survives the boundary. */

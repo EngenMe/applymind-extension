@@ -4,10 +4,15 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Handle &quot;already completed&quot; errors by updating existing applications&#10;&#10;- Add logic to update application records with new CV and cover letter information when re-applying to completed jobs.&#10;- Show contextual success messages for updates or fallback error handling.&#10;- Ensure no user input is silently discarded during re-application attempts.">
-      <change afterPath="$PROJECT_DIR$/LICENSE" afterDir="false" />
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes.">
+      <change afterPath="$PROJECT_DIR$/src/lib/api/client.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/guest/data.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/guest/index.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/README.md" beforeDir="false" afterPath="$PROJECT_DIR$/README.md" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/messaging.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/messaging.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -17,6 +22,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
+  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
+  "lastFilter": {
+    "state": "OPEN",
+    "assignee": "EngenMe"
+  }
+}]]></component>
+  <component name="GithubPullRequestsUISettings"><![CDATA[{
+  "selectedUrlAndAccountId": {
+    "url": "https://github.com/EngenMe/applymind-extension.git",
+    "accountId": "d6e9f889-8d2a-4ee5-ab5e-e7d6a875e50e"
+  }
+}]]></component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -33,24 +50,24 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent">{
-  &quot;keyToString&quot;: {
-    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
-    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
-    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
-    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
-    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
-    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
-    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
-    &quot;nodejs_package_manager_path&quot;: &quot;bun&quot;,
-    &quot;ts.external.directory.path&quot;: &quot;/home/engenme/projects/ApplyMind (Copy)/applymind-extension/node_modules/typescript/lib&quot;,
-    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "git-widget-placeholder": "main",
+    "junie.onboarding.icon.badge.shown": "true",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "bun",
+    "ts.external.directory.path": "/home/engenme/projects/ApplyMind (Copy)/applymind-extension/node_modules/typescript/lib",
+    "vue.rearranger.settings.migration": "true"
   }
-}</component>
+}]]></component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -71,7 +88,7 @@
       <workItem from="1785922317214" duration="7639000" />
       <workItem from="1785935942987" duration="10581000" />
       <workItem from="1786197569168" duration="34000" />
-      <workItem from="1786206935507" duration="9493000" />
+      <workItem from="1786206935507" duration="12169000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -201,7 +218,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786217148577</updated>
     </task>
-    <option name="localTasksCounter" value="17" />
+    <task id="LOCAL-00017" summary="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes.">
+      <option name="closed" value="true" />
+      <created>1786217366875</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1786217366875</updated>
+    </task>
+    <option name="localTasksCounter" value="18" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -226,6 +251,7 @@
     <MESSAGE value="Refine duplicate handling in Sidebar and update messaging types&#10;&#10;- Update duplicate messaging and confirmation flows in `Sidebar`.&#10;- Adjust text labels to improve clarity (&quot;Working…&quot; and &quot;Continue anyway&quot;).&#10;- Add new `UPDATE_APPLICATION` messaging type for updating existing jobs on duplicate detection.&#10;- Include `alreadyExisted` flag and `UpdateResult` type to clarify application state updates." />
     <MESSAGE value="Add failure dismissal for rejected entries in Sidebar and clean up redundant console logs&#10;&#10;- Introduce `onDismissFailed` method in `Sidebar` to allow dismissal of permanently rejected entries.&#10;- Add &quot;Dismiss&quot; button for failed sync entries, improving user experience.&#10;- Remove unnecessary `console.log` statements across multiple entry points for cleaner logging behavior." />
     <MESSAGE value="Handle &quot;already completed&quot; errors by updating existing applications&#10;&#10;- Add logic to update application records with new CV and cover letter information when re-applying to completed jobs.&#10;- Show contextual success messages for updates or fallback error handling.&#10;- Ensure no user input is silently discarded during re-application attempts." />
-    <option name="LAST_COMMIT_MESSAGE" value="Handle &quot;already completed&quot; errors by updating existing applications&#10;&#10;- Add logic to update application records with new CV and cover letter information when re-applying to completed jobs.&#10;- Show contextual success messages for updates or fallback error handling.&#10;- Ensure no user input is silently discarded during re-application attempts." />
+    <MESSAGE value="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes." />
+    <option name="LAST_COMMIT_MESSAGE" value="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes." />
   </component>
 </project>
