@@ -5,22 +5,8 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add authentication failure messaging and guest mode state refresh&#10;&#10;- Introduce `describeAuthFailure` utility to handle specific 401/403 status messages.&#10;- Add `auth-errors.test.ts` to cover scenarios for `describeAuthFailure` and `isAuthFailure`.&#10;- Update `PanelApp` to handle account state refresh on storage changes, ensuring accurate dropdown and demo mode updates.&#10;- Integrate new connect flow with `verifyAndConnect` logic in the background script.&#10;- Replace inline login URL with `openConnectWindow` for centralized authentication handling in Sidebar.">
-      <change afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/.env.local" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/App.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/index.html" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/main.tsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/auth-errors.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/auth-errors.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/client.guest.test.ts" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/src/lib/api/connect.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/Sidebar.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/entrypoints/popup/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/popup/App.tsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/lib/api/backend.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/api/backend.ts" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/wxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/wxt.config.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -117,7 +103,8 @@
       <workItem from="1786884966754" duration="650000" />
       <workItem from="1786885676938" duration="282000" />
       <workItem from="1786886087677" duration="799000" />
-      <workItem from="1786887751197" duration="3025000" />
+      <workItem from="1786887751197" duration="3039000" />
+      <workItem from="1786891295388" duration="249000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -271,7 +258,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786225502874</updated>
     </task>
-    <option name="localTasksCounter" value="20" />
+    <task id="LOCAL-00020" summary="Add authentication failure messaging and guest mode state refresh&#10;&#10;- Introduce `describeAuthFailure` utility to handle specific 401/403 status messages.&#10;- Add `auth-errors.test.ts` to cover scenarios for `describeAuthFailure` and `isAuthFailure`.&#10;- Update `PanelApp` to handle account state refresh on storage changes, ensuring accurate dropdown and demo mode updates.&#10;- Integrate new connect flow with `verifyAndConnect` logic in the background script.&#10;- Replace inline login URL with `openConnectWindow` for centralized authentication handling in Sidebar.">
+      <option name="closed" value="true" />
+      <created>1786890784189</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1786890784189</updated>
+    </task>
+    <option name="localTasksCounter" value="21" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
