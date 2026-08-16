@@ -96,11 +96,23 @@ const SYNC_COPY = {
 } as const;
 
 /**
- * Where the demo banner sends someone to sign in. One constant rather than
- * inline, because it will move when the dashboard gets a real auth page — and
- * when it does, this is the only line that changes.
+ * Where the demo banner sends someone to sign in.
+ *
+ * Same redirect-back flow as the popup's own Sign in button — see
+ * entrypoints/oauth-callback/App.tsx for the far side of it.
  */
-const LOGIN_URL = "https://applymind.faroukhasnaoui.tech/login";
+const CONNECT_URL = "https://applymind.dev/connect-extension";
+
+function openConnectWindow() {
+  const redirectUri = chrome.runtime.getURL("oauth-callback.html");
+  const url = `${CONNECT_URL}?redirect_uri=${encodeURIComponent(redirectUri)}`;
+
+  const width = 420;
+  const height = 480;
+  const left = window.screenX + (window.outerWidth - width) / 2;
+  const top = window.screenY + (window.outerHeight - height) / 2;
+  window.open(url, "applymind-connect", `width=${width},height=${height},left=${left},top=${top},noopener`);
+}
 
 const formatDate = (iso: string | null): string =>
     iso ? new Date(iso).toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" }) : "—";
@@ -212,14 +224,13 @@ export default function Sidebar(props: SidebarProps) {
               <p className="border-b border-rule bg-[#fbf3e4] px-4 py-2 font-ledger text-[11px] leading-relaxed text-ink">
                 <strong>Demo mode.</strong> Everything you do here is saved in this browser only — no
                 account, no server, nothing sent anywhere.{" "}
-                <a
-                    href={LOGIN_URL}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline underline-offset-2 hover:text-stamp"
+                <button
+                    type="button"
+                    onClick={openConnectWindow}
+                    className="cursor-pointer underline underline-offset-2 hover:text-stamp"
                 >
-                  Log in
-                </a>{" "}
+                  Sign in
+                </button>{" "}
                 to save your applications to your own account.
               </p>
           )}
@@ -320,7 +331,7 @@ export default function Sidebar(props: SidebarProps) {
                 <>
                   {coverLetter.capturedFrom && (
                       <p className="mt-2 font-ledger text-[11px] text-ink-soft">
-                        Captured from the “{coverLetter.capturedFrom}” field.
+                        Captured from the "{coverLetter.capturedFrom}" field.
                       </p>
                   )}
                   <textarea

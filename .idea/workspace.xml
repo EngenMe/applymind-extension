@@ -4,9 +4,23 @@
     <option name="autoReloadType" value="SELECTIVE" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection.">
-      <change afterPath="$PROJECT_DIR$/PRIVACY.md" afterDir="false" />
+    <list default="true" id="4f9351e7-bcbc-4d87-8c0c-27aed1ef01c6" name="Changes" comment="Add authentication failure messaging and guest mode state refresh&#10;&#10;- Introduce `describeAuthFailure` utility to handle specific 401/403 status messages.&#10;- Add `auth-errors.test.ts` to cover scenarios for `describeAuthFailure` and `isAuthFailure`.&#10;- Update `PanelApp` to handle account state refresh on storage changes, ensuring accurate dropdown and demo mode updates.&#10;- Integrate new connect flow with `verifyAndConnect` logic in the background script.&#10;- Replace inline login URL with `openConnectWindow` for centralized authentication handling in Sidebar.">
+      <change afterPath="$PROJECT_DIR$/.env.example" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/.env.local" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/App.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/index.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/entrypoints/oauth-callback/main.tsx" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/auth-errors.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/auth-errors.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/client.guest.test.ts" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/src/lib/api/connect.ts" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/components/Sidebar.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/components/Sidebar.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/background.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/background.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/panel/PanelApp.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/entrypoints/popup/App.tsx" beforeDir="false" afterPath="$PROJECT_DIR$/src/entrypoints/popup/App.tsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/lib/api/backend.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/lib/api/backend.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/wxt.config.ts" beforeDir="false" afterPath="$PROJECT_DIR$/wxt.config.ts" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -16,18 +30,18 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "EngenMe"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;EngenMe&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/EngenMe/applymind-extension.git",
-    "accountId": "d6e9f889-8d2a-4ee5-ab5e-e7d6a875e50e"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/EngenMe/applymind-extension.git&quot;,
+    &quot;accountId&quot;: &quot;d6e9f889-8d2a-4ee5-ab5e-e7d6a875e50e&quot;
   }
-}]]></component>
+}</component>
   <component name="ProblemsViewState">
     <option name="selectedTabId" value="CurrentFile" />
   </component>
@@ -44,24 +58,31 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "git-widget-placeholder": "main",
-    "junie.onboarding.icon.badge.shown": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "bun",
-    "ts.external.directory.path": "/home/engenme/projects/ApplyMind (Copy)/applymind-extension/node_modules/typescript/lib",
-    "vue.rearranger.settings.migration": "true"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;main&quot;,
+    &quot;junie.onboarding.icon.badge.shown&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;/home/engenme/projects/ApplyMind/applymind-extension/src/lib/api&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;bun&quot;,
+    &quot;ts.external.directory.path&quot;: &quot;/home/engenme/projects/ApplyMind/applymind-extension/node_modules/typescript/lib&quot;,
+    &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
-}]]></component>
+}</component>
+  <component name="RecentsManager">
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/lib/api" />
+      <recent name="$PROJECT_DIR$/src/entrypoints/popup" />
+    </key>
+  </component>
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
@@ -82,7 +103,21 @@
       <workItem from="1785922317214" duration="7639000" />
       <workItem from="1785935942987" duration="10581000" />
       <workItem from="1786197569168" duration="34000" />
-      <workItem from="1786206935507" duration="13748000" />
+      <workItem from="1786206935507" duration="14348000" />
+      <workItem from="1786269299487" duration="517000" />
+      <workItem from="1786820545536" duration="424000" />
+      <workItem from="1786869927830" duration="204000" />
+      <workItem from="1786870462175" duration="30000" />
+      <workItem from="1786870593327" duration="374000" />
+      <workItem from="1786872516052" duration="10000" />
+      <workItem from="1786880216606" duration="2945000" />
+      <workItem from="1786883369849" duration="518000" />
+      <workItem from="1786883898030" duration="90000" />
+      <workItem from="1786884066767" duration="891000" />
+      <workItem from="1786884966754" duration="650000" />
+      <workItem from="1786885676938" duration="282000" />
+      <workItem from="1786886087677" duration="799000" />
+      <workItem from="1786887751197" duration="3025000" />
     </task>
     <task id="LOCAL-00001" summary="Add LinkedIn-specific schema.org JobPosting extraction logic and watchers &#10;&#10;- Implement fallback extraction from JSON-LD for resilient parsing.&#10;- Add selectors and logic for capturing job details.&#10;- Introduce watchers for clicks, file inputs, and modal interactions.&#10;- Include README for project setup and structure.&#10;- Add configuration for the browser extension build process.">
       <option name="closed" value="true" />
@@ -228,7 +263,15 @@
       <option name="project" value="LOCAL" />
       <updated>1786221234974</updated>
     </task>
-    <option name="localTasksCounter" value="19" />
+    <task id="LOCAL-00019" summary="Add privacy policy and update workspace configuration&#10;&#10;- Create `PRIVACY.md` outlining data handling, modes, and permissions.&#10;- Update `.idea/workspace.xml` to include new demo mode tasks.">
+      <option name="closed" value="true" />
+      <created>1786225502874</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1786225502874</updated>
+    </task>
+    <option name="localTasksCounter" value="20" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
@@ -255,6 +298,8 @@
     <MESSAGE value="Handle &quot;already completed&quot; errors by updating existing applications&#10;&#10;- Add logic to update application records with new CV and cover letter information when re-applying to completed jobs.&#10;- Show contextual success messages for updates or fallback error handling.&#10;- Ensure no user input is silently discarded during re-application attempts." />
     <MESSAGE value="Add MIT license and update documentation files&#10;&#10;- Add `LICENSE` file with the MIT license.&#10;- Expand and reformat `README.md` with detailed project overview, usage instructions, and stack explanation.&#10;- Update `.idea/workspace.xml` to reflect project changes." />
     <MESSAGE value="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection." />
-    <option name="LAST_COMMIT_MESSAGE" value="Enable demo mode functionality and guest backend integration&#10;&#10;- Add `demo` prop to `Sidebar` for rendering demo mode UI.&#10;- Implement `isGuest` logic to determine backend mode (guest vs. real).&#10;- Create guest backend API for local storage-based operations, mirroring real API behavior.&#10;- Update `PanelApp` to toggle demo mode based on configuration.&#10;- Introduce `LOGIN_URL` constant for demo mode banner redirection.&#10;- Refactor messaging and types to support guest mode detection." />
+    <MESSAGE value="Add privacy policy and update workspace configuration&#10;&#10;- Create `PRIVACY.md` outlining data handling, modes, and permissions.&#10;- Update `.idea/workspace.xml` to include new demo mode tasks." />
+    <MESSAGE value="Add authentication failure messaging and guest mode state refresh&#10;&#10;- Introduce `describeAuthFailure` utility to handle specific 401/403 status messages.&#10;- Add `auth-errors.test.ts` to cover scenarios for `describeAuthFailure` and `isAuthFailure`.&#10;- Update `PanelApp` to handle account state refresh on storage changes, ensuring accurate dropdown and demo mode updates.&#10;- Integrate new connect flow with `verifyAndConnect` logic in the background script.&#10;- Replace inline login URL with `openConnectWindow` for centralized authentication handling in Sidebar." />
+    <option name="LAST_COMMIT_MESSAGE" value="Add authentication failure messaging and guest mode state refresh&#10;&#10;- Introduce `describeAuthFailure` utility to handle specific 401/403 status messages.&#10;- Add `auth-errors.test.ts` to cover scenarios for `describeAuthFailure` and `isAuthFailure`.&#10;- Update `PanelApp` to handle account state refresh on storage changes, ensuring accurate dropdown and demo mode updates.&#10;- Integrate new connect flow with `verifyAndConnect` logic in the background script.&#10;- Replace inline login URL with `openConnectWindow` for centralized authentication handling in Sidebar." />
   </component>
 </project>

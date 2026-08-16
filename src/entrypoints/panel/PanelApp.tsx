@@ -58,13 +58,54 @@ export default function PanelApp() {
     const [demo, setDemo] = useState(false);
 
     useEffect(() => {
-        void (async () => {
-            try {
-                setDemo((await send({ type: "IS_CONFIGURED" })).guest);
-            } catch {
-                // Not knowing is not worth showing anything about.
-            }
-        })();
+        /**
+         * Re-checks account state and refreshes everything that depends on it.
+         * Called once on mount, and again every time chrome.storage.local
+         * changes — that second part is what makes the panel come alive the
+         * instant oauth-callback's window connects, rather than only after the
+         * next full reload of this iframe.
+         *
+         * Refreshing CVs here, not just the demo flag, is the actual fix for
+         * "the dropdown doesn't update": signing in happens in a separate
+         * window (oauth-callback.html), well after this panel already loaded
+         * and fetched whatever guest/demo CVs it had at the time. Without this,
+         * the demo banner would disappear but the dropdown would keep showing
+         * stale data until the page was reloaded some other way.
+         */
+        function checkAccountState() {
+            void (async () => {
+                try {
+                    const status = await send({ type: "IS_CONFIGURED" });
+                    setDemo(status.guest);
+                } catch {
+                    // Not knowing is not worth showing anything about.
+                }
+                try {
+                    const { cvs: list } = await send({ type: "LIST_CVS" });
+                    setCvs(list);
+                } catch {
+                    // Best-effort — a failed refresh here shouldn't block the
+                    // demo banner from updating correctly above.
+                }
+                try {
+                    setSync(await send({ type: "QUEUE_SUMMARY" }));
+                } catch {
+                    // Same — a nicety, never worth surfacing a failure for.
+                }
+            })();
+        }
+
+        checkAccountState();
+
+        function onStorageChanged(_changes: unknown, areaName: string) {
+            // config.apiKey lives in chrome.storage.local specifically (see
+            // wxt.config.ts's comment on why dev mode pins a persistent profile
+            // for it) — "sync" or "managed" changes are never this.
+            if (areaName === "local") checkAccountState();
+        }
+
+        chrome.storage.onChanged.addListener(onStorageChanged);
+        return () => chrome.storage.onChanged.removeListener(onStorageChanged);
     }, []);
 
     const [coverLetter, setCoverLetter] = useState<CoverLetterDraft>({
@@ -315,18 +356,6 @@ export default function PanelApp() {
     /** Flow 2, steps 28–39: the external form is submitted, finish the record. */
     const finish = useCallback(
         async (input: SaveInput, id: string) => {
-            // Encoded up front rather than inline in the message below, and with its
-            // own failure handling.
-            //
-            // A File handle only stays readable while the page that produced it is
-            // alive. On the duplicate path the panel is opened a second time with
-            // fresh: false, which deliberately preserves whatever was already
-            // captured — so the File can be a stale handle from the previous page,
-            // and reading it rejects. Inline in the argument list that rejection
-            // happened before send() was ever called, taking down the whole
-            // completion with a DOMException that is not an Error and stringifies to
-            // "[object Object]". The application matters more than the attachment:
-            // if the bytes cannot be read, complete without them and say so.
             let encodedCoverLetter;
             let coverLetterReadError: string | null = null;
             if (coverLetterFile) {
@@ -351,16 +380,6 @@ export default function PanelApp() {
                     coverLetterFile: encodedCoverLetter,
                 });
             } catch (error) {
-                // Already complete is not a failure. It happens for entirely ordinary
-                // reasons — a tab left open and pressed twice, a job opened again a
-                // week later.
-                //
-                // But it must not silently discard what the user captured this time
-                // round. Completion only moves the status; if the status has already
-                // moved, the CV and cover letter still need somewhere to go, and that
-                // is an ordinary update to the record that already exists. Without
-                // this, re-applying to a job with a different CV appeared to work and
-                // changed nothing.
                 if ((error as { code?: string })?.code === "already_completed") {
                     try {
                         await send({
@@ -378,8 +397,6 @@ export default function PanelApp() {
                         });
                         toast("stamp", "Already complete — updated with what you sent this time.");
                     } catch {
-                        // The update is the salvage path, not the point. If it fails too,
-                        // the original answer still stands: the application is complete.
                         toast("stamp", "Already marked complete.");
                     }
 
@@ -429,10 +446,6 @@ export default function PanelApp() {
                 return;
             }
 
-            // The pre-flight. Asking before the write is the only way "cancel" can
-            // mean anything — POST /applications reports the same warning, but by
-            // then the application exists. A check that cannot be made is not allowed
-            // to stop a save, so every failure here falls through to saving.
             if (!input.confirmedDuplicate) {
                 try {
                     const found = await send({
@@ -446,8 +459,6 @@ export default function PanelApp() {
                     if (found.duplicate) {
                         const likely = found.likely_same_job ?? [];
                         const matches = found.matches ?? [];
-                        // Prefer the posting that looks like this same job; fall back to the
-                        // company's most recent, which is what the warning lists anyway.
                         const exact =
                             matches.find((application) => application.job_url === input.job.jobUrl) ??
                             likely[0] ??
@@ -470,8 +481,6 @@ export default function PanelApp() {
 
             setDuplicate(null);
 
-            // Same reasoning as in finish(): encoded up front so an unreadable file
-            // cannot reject inside the argument list and take the save with it.
             let encodedCoverLetter;
             let coverLetterReadError: string | null = null;
             if (coverLetterFile) {
@@ -490,20 +499,10 @@ export default function PanelApp() {
                 cv_version_id: selectedVersionId,
             };
 
-            // "Save it anyway" on a posting already on record. The backend allows one
-            // row per job url — that constraint is what stops the same job being
-            // tracked twice — so the honest outcome is to bring the existing record up
-            // to date with what was just captured, and say that is what happened.
-            // The user is told plainly rather than being shown "Saved" for something
-            // that was not created.
             const existingId = confirmedDuplicateId.current;
             if (input.confirmedDuplicate && existingId) {
                 const existing = duplicate?.matches.find((application) => application.id === existingId) ?? null;
 
-                // Only overwrite what was actually captured this time. Re-applying with
-                // no CV selected must not blank the CV that is already on record — that
-                // link is the whole point of the product, and PUT replaces every field
-                // it is sent, so an unselected dropdown would otherwise erase it.
                 const updated = await send({
                     type: "UPDATE_APPLICATION",
                     applicationId: existingId,
@@ -525,9 +524,6 @@ export default function PanelApp() {
                 } else if (updated?.coverLetterError) {
                     toast("fault", `Updated, but the cover letter did not attach: ${updated.coverLetterError.message}`);
                 }
-                // The reply can be undefined if the worker went down mid-flight; the
-                // update itself still happened, so the company name is a nicety rather
-                // than something to fail over.
                 const updatedCompany = updated?.application?.company_name ?? input.job.companyName;
                 toast("stamp", `Updated your existing ${updatedCompany} application.`);
                 close();

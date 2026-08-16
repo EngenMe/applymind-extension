@@ -45,7 +45,7 @@ export default defineConfig({
     // this entry is never reached.
     web_accessible_resources: [
       {
-        resources: ["panel.html", "chunks/*", "assets/*"],
+        resources: ["panel.html", "oauth-callback.html", "chunks/*", "assets/*"],
         matches: ["<all_urls>"],
       },
     ],

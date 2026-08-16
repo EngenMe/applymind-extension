@@ -1,4 +1,5 @@
 import { ApiError, NetworkError } from "./errors";
+import { describeAuthFailure } from "./auth-errors";
 import { getConfig, isConfigured } from "../config";
 import type {
   Application,
@@ -71,6 +72,13 @@ async function readError(response: Response): Promise<ApiError> {
   } catch {
     // A gateway error page rather than the JSON envelope — keep the defaults.
   }
+
+  // Only reached once the response has actually come back with a status, so
+  // this can never mistake a dropped connection (NetworkError, thrown above
+  // in the fetch try/catch) for a revoked token. A 401/403 here is always the
+  // backend answering, not the request failing to reach it.
+  message = describeAuthFailure(response.status, message);
+
   return new ApiError(response.status, code, message);
 }
 

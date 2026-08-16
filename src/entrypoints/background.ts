@@ -12,6 +12,7 @@ import {
   updateApplication,
   uploadCV,
 } from "@/lib/api/client";
+import { verifyAndConnect } from "@/lib/api/connect";
 import { isRetryable, serialiseError, type SerialisedError } from "@/lib/api/errors";
 import { getConfig, isConfigured } from "@/lib/config";
 import { decodeFile } from "@/lib/files";
@@ -53,6 +54,48 @@ export default defineBackground(() => {
   self.addEventListener("online", () => void drainQueue());
 
   chrome.runtime.onMessage.addListener((message: Message, sender, sendResponse) => {
+    // dashboard-bridge.content's connect message, intercepted before the
+    // typed dispatch below — it isn't part of the Message union in
+    // lib/messaging.ts, deliberately, so this one connect-specific shape
+    // never has to be threaded through every module that imports that type.
+    // Only a content script this extension itself injected can send this;
+    // Chrome's internal messaging has no path for an arbitrary web page to
+    // reach this listener at all, unlike the external channel this replaced.
+    const raw = message as unknown as { __applymindConnect?: boolean; token?: string; apiBaseUrl?: string };
+    if (raw?.__applymindConnect) {
+      if (!raw.token || !raw.apiBaseUrl) {
+        void chrome.storage.local.set({
+          connectDebug: { at: new Date().toISOString(), stage: "rejected", reason: "missing token or apiBaseUrl" },
+        });
+        sendResponse({ ok: false, error: "missing token or apiBaseUrl" });
+        return true;
+      }
+
+      // Written to storage rather than only logged: a console in a window
+      // that closes itself in a second is not something anyone can read in
+      // time. This survives the window closing and can be inspected calmly
+      // afterwards with chrome.storage.local.get(console.log).
+      void chrome.storage.local.set({
+        connectDebug: { at: new Date().toISOString(), stage: "received", apiBaseUrl: raw.apiBaseUrl },
+      });
+
+      verifyAndConnect(raw.apiBaseUrl, raw.token)
+          .then((result) => {
+            void chrome.storage.local.set({
+              connectDebug: { at: new Date().toISOString(), stage: "connected", email: result.email },
+            });
+            sendResponse({ ok: true, email: result.email });
+          })
+          .catch((error: unknown) => {
+            const reason = error instanceof Error ? error.message : "connect failed";
+            void chrome.storage.local.set({
+              connectDebug: { at: new Date().toISOString(), stage: "failed", reason },
+            });
+            sendResponse({ ok: false, error: reason });
+          });
+      return true;
+    }
+
     handle(message, sender)
         .then((data) => sendResponse({ ok: true, data } satisfies Reply<unknown>))
         .catch((error: unknown) =>
